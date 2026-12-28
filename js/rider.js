@@ -313,6 +313,11 @@ export class Rider {
     }
     X.Rp = Rp; X.Rc = Rc; X.Rh = Rh;
   }
+  // a foot that points another way than the knee: the shin turns with it, half of the way, and the thigh a little, as bones in a leg do. all of it at the ankle would wring the skin to a string
+  wring(s) {
+    const { K, B, at } = this, sh = B[at['sh' + s]], th = B[at['th' + s]], ax = K['an' + s].clone().sub(K['kn' + s]).normalize(), q = new THREE.Quaternion().setFromRotationMatrix(sh).invert().multiply(new THREE.Quaternion().setFromRotationMatrix(B[at['ft' + s]])); let a = 2 * Math.atan2(q.x * ax.x + q.y * ax.y + q.z * ax.z, q.w); if (a > PI) a -= 2 * PI; if (a < -PI) a += 2 * PI;
+    const spin = (m, p, axis, w) => m.multiply(M4().makeTranslation(p.x, p.y, p.z)).multiply(M4().makeRotationAxis(axis, w)).multiply(M4().makeTranslation(-p.x, -p.y, -p.z)); spin(sh, K['kn' + s], ax, a * .58); spin(th, K['hi' + s], K['kn' + s].clone().sub(K['hi' + s]).normalize(), a * .20);
+  }
   // joints to bones
   pushOut(world = false) {
     const X = this.X, { K, INV, DIR, B, at } = this, Q = () => new THREE.Quaternion(), T = (n, p, q, k) => B[at[n]].compose(p, q, V(1, 1, 1)).multiply(M4().makeTranslation(-k.x, -k.y, -k.z)), rel = (q, a, b) => K[a].clone().sub(K[b]).applyQuaternion(q);
@@ -322,7 +327,7 @@ export class Rider {
     for (const s of ['L', 'R']) {
       const pc = rel(X.Rc, 'cl' + s, 'chest').add(X.chest), dc = DIR['cl' + s].clone().applyQuaternion(X.Rc); let q = Q().setFromUnitVectors(dc, X['sh' + s].clone().sub(pc).normalize()).multiply(X.Rc); T('cl' + s, pc, q, K['cl' + s]); q = X.Rc;
       const he = hinge(X['sh' + s], X['wr' + s], X['ep' + s]); for (const c of ['ua', 'fa', 'ha']) { const k = c + s, [a, b] = LIMB[k], d0 = DIR[k].clone().applyQuaternion(q), d1 = X[b].clone().sub(X[a]).normalize(); q = Q().setFromUnitVectors(d0, d1).multiply(q); if (c !== 'ha' && he.lengthSq() > 1e-5) { const full = Q().setFromRotationMatrix(fr(X[a], X[b], he).multiply(INV[k])); q = Q().slerpQuaternions(q, full, c === 'ua' ? .45 : .6); } if (c === 'ha' && this.held?.[s]) q.slerp(this.held[s].q, this.held[s].w); T(k, X[a], q, K[a]).multiply(this.PRE[k]); }
-      const hk = hinge(X['hi' + s], X['an' + s], X['lp' + s]); for (const c of ['th', 'sh']) { const k = c + s, [a, b] = LIMB[k]; fr(X[a], X[b], hk, B[at[k]]).multiply(INV[k]); } fr(X['an' + s], X['to' + s], X['fx' + s], B[at['ft' + s]]).multiply(INV['ft' + s]);
+      const hk = hinge(X['hi' + s], X['an' + s], X['lp' + s]); for (const c of ['th', 'sh']) { const k = c + s, [a, b] = LIMB[k]; fr(X[a], X[b], hk, B[at[k]]).multiply(INV[k]); } fr(X['an' + s], X['to' + s], X['fx' + s], B[at['ft' + s]]).multiply(INV['ft' + s]); this.wring(s);
     }
     if (!world) for (const m of B) m.premultiply(this.root); const H = B[at.head]; this.headW = this.hc.clone().applyMatrix4(H); this.pelW = K.pel.clone().applyMatrix4(B[0]);
   }

@@ -133,8 +133,8 @@ void main(){vec4 r0=vec4(0.),r1=r0,r2=r0,tg=r0,s0=r0,s1=r0,s2=r0,th=r0;knot(aK.x
 ${END}`;
 const BOARD_V = /* glsl */`
 precision highp float;attribute vec3 aM;uniform vec4 uTruck;${HEADV}
-// uTruck: where the axles are, how high, how far the trucks steer, how far the deck leans over them. the wheels stay on the road
-void main(){vec3 q=position,n=normal;float up=aM.x<2.5?1.:smoothstep(uTruck.y+.008,uTruck.y+.036,q.y),a=uTruck.w*up,s=sin(a),c=cos(a);mat2 r=mat2(c,s,-s,c);q.y-=uTruck.y;q.xy=r*q.xy;q.y+=uTruck.y;n.xy=r*n.xy;
+// uTruck: where the axles are, how high, how far the trucks steer, how far the deck leans over them. the wheels stay on the road, and round: they steer as a whole and never lean
+void main(){vec3 q=position,n=normal;float up=aM.x<2.5?1.:aM.x>3.5&&abs(q.x)>.05?0.:smoothstep(uTruck.y+.008,uTruck.y+.036,q.y),a=uTruck.w*up,s=sin(a),c=cos(a);mat2 r=mat2(c,s,-s,c);q.y-=uTruck.y;q.xy=r*q.xy;q.y+=uTruck.y;n.xy=r*n.xy;
  {float e=sign(position.z),b=uTruck.z*e*(1.-up),k=sin(b),l=cos(b);mat2 t=mat2(l,k,-k,l);q.z-=uTruck.x*e;q.xz=t*q.xz;q.z+=uTruck.x*e;n.xz=t*n.xz;}
  vec4 w=modelMatrix*vec4(q,1.);vP=position;vUv=uv;vE=aM;vO=1.;vT=vec3(0.);vN=normalize(mat3(modelMatrix)*n);
 ${END}`;
@@ -355,7 +355,7 @@ void main(){clipAt(vW);float ga=there(uGone);if(ga<.02)discard;vec3 n=normalize(
  else if(id<4.5){vec2 t=texture2D(uMap,vec2(vUv.x,(clamp(vUv.y,.012,.988)+id-2.)*341./1024.)).rg;float a=clamp((t.r-(id>3.5?uFaceT:.30))/max(fwidth(t.r),.10)+.5,0.,1.);if(a<uCut)discard;ga*=a;
   vec3 dark=id<3.5?mix(vec3(.014,.008,.010),lin(uHairC)*.10,.5):lin(uHairC)*.42+vec3(.006,.003,.003),soft=lin(uBase)*vec3(.62,.36,.31);b=id<3.5?mix(dark,soft,smoothstep(.45,.95,t.g)*(id<2.5?.70:.15)):dark;c=b*(S*lit*.7+A);}
  else if(id<5.5){bool teeth=vUv.x<.5&&vUv.y<.5;b=teeth?vec3(.80,.79,.77):vUv.x>.5&&vUv.y<.5?vec3(.52,.13,.12):vec3(.20,.035,.035);c=b*(S*.32*sh+A*.55);}
- else{vec3 hc=lin(uHairC);float lh=smoothstep(.12,.5,dot(hc,vec3(.33))),up=smoothstep(-.036,-.010,vP.y-uFaceY);hc*=mix(.72,1.15,lh)*(.82+.36*vn(vec2(atan(vP.x,vP.z-uHc.z)*60.,vP.y*22.)));b=mix(lin(uBase)*vec3(1.06,.88,.82),hc,up);c=b*(S*clamp(d0*.6+.4,0.,1.)*mix(sh,1.,.25*lh*up)*.85+A*mix(1.02,mix(.8,1.,lh),up));}
+ else{vec3 hc=lin(uHairC);float lh=smoothstep(.12,.5,dot(hc,vec3(.33))),up=smoothstep(-.036,-.010,vP.y-uFaceY);ga*=smoothstep(.02,.30,up);if(ga<uCut)discard;   /* below the hair the head's own skin shows */ hc*=mix(.72,1.15,lh)*(.82+.36*vn(vec2(atan(vP.x,vP.z-uHc.z)*60.,vP.y*22.)));b=mix(lin(uBase)*vec3(1.06,.88,.82),hc,up);c=b*(S*clamp(d0*.6+.4,0.,1.)*mix(sh,1.,.25*lh*up)*.85+A*mix(1.02,mix(.8,1.,lh),up));}
  }
 #elif KIND==10
  // small things: gloves, a band, a watch, earbuds. uTint and how glossy; the watch says in its picture what is metal and what is glass

@@ -2,7 +2,7 @@
 
 An anime longboarding game set in Hawaiʻi. It runs in the browser and there is nothing to build.
 
-**Inspired by [Sora Drift](https://x.com/SomnathMhnta/status/2136945669365752190) by [@SomnathMhnta](https://x.com/SomnathMhnta)**, and built on [its code](https://github.com/somnath-07/sora-drift). Go ride the original: [play Sora Drift](https://somnath-07.github.io/sora-drift/).
+**Inspired by [Sora Drift](https://x.com/SomnathMhnta/status/2136945669365752190) by [@SomnathMhnta](https://x.com/SomnathMhnta)**, and by the AI biking designs of [@lofi_horizon1](https://www.instagram.com/lofi_horizon1/reels/), and built on [the code of Sora Drift](https://github.com/somnath-07/sora-drift). Go ride the original: [play Sora Drift](https://somnath-07.github.io/sora-drift/).
 
 | key | |
 | --- | --- |
