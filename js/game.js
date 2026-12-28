@@ -1,13 +1,16 @@
 // The ride: how a board rolls, slides, jumps and leaves the road, what is on the road, and where the camera flies.
 import { THREE, sin, cos, abs, sign, min, max, clamp, mix, sst, ease, exp, sqrt, atan2, wob, rng, D2R, PI, hypot, floor } from './common.js';
+import { LOOKS as HURDLES } from './hurdles.js';
 import { START, GATE, PACE, hard } from './path.js';
 const G = 9.81;
 // what drives here: half its length, how high it is where she might fly over, and half its width without the mirrors
 export const KINDS = [{ n: 'taco', half: 2.70, top: 2.14, side: .95 }, { n: 'hatch', half: 1.88, top: 1.42, side: .82 }, { n: 'coupe', half: 2.02, top: 1.47, side: .80 }, { n: 'wagon', half: 2.15, top: 1.37, side: .82 }, { n: 'jeep', half: 2.22, top: 2.15, side: .93 }, { n: 'rust', half: 2.17, top: 1.65, side: .80 }, { n: 'army', half: 2.45, top: 1.92, side: .92 }];
 // a land picks: C.cars, names from above, the more often one stands there the more of them drive. C.things = { barrier, cones, rock }: a look or a list of looks for each (props.js). C.moa: how many families of wild chickens cross the road, 1 the usual, 0 none
-const FLEET = ['taco', 'taco', 'hatch', 'taco', 'jeep', 'taco', 'wagon', 'taco', 'rust', 'coupe'], LOOKS = { barrier: ['sawhorse', 'log'], cones: ['cones'], rock: ['lava', 'coconuts', 'cooler'] };
+const FLEET = ['taco', 'taco', 'hatch', 'taco', 'jeep', 'taco', 'wagon', 'taco', 'rust', 'coupe'], LOOKS = { barrier: ['type3', 'water', 'krail', 'aframe'], cones: ['cones', 'drums', 'plate', 'bars'], rock: ['tyre', 'opala', 'crates', 'coconuts'] };
 const fleet = (C, k) => { const L = C.cars || FLEET; return Array.from({ length: k }, (_, i) => { const kind = max(0, KINDS.findIndex(q => q.n === L[i % L.length])); return { kind, tint: (i * .618 + .13) % 1, load: i / L.length + i | 0, half: KINDS[kind].half, top: KINDS[kind].top }; }); };
 const hurdle = (C, k, kind, w, h) => { const L = [C.things?.[kind] || LOOKS[kind]].flat(); return Array.from({ length: k }, (_, i) => ({ kind, w, h, look: L[i % L.length] })); }, lot = (C, a, b, c) => [...hurdle(C, a, 'barrier', 1.15, .52), ...hurdle(C, b, 'cones', .95, .5), ...hurdle(C, c, 'rock', .38, .42)];
+// which look comes first is another one in every race: the same for everybody who rides it
+const deal = (C, things, seed) => { const n = {}; for (const t of things) { const L = [C.things?.[t.kind] || LOOKS[t.kind]].flat(), i = n[t.kind] = (n[t.kind] ?? -1) + 1; t.look = L[(i + (seed >>> 3)) % L.length]; } };
 const flocks = C => C.moa ?? (C.traffic === 0 ? 0 : 1);
 export const AIR = { T: 1.10, H: 1.30 };                 // a jump: seconds from wheels up to wheels down, metres at the top
 const FALL = .20, WARN = .30;                            // metres past the white line that end a ride, and before it where the board starts to shiver
@@ -78,7 +81,6 @@ export function autopilot(b, game, skill = 1) {
 }
 
 const OVER = { taco: ['lifted truck', 900], jeep: ['4x4', 800], army: ['army truck', 800], rust: ['old truck', 650] };   // what it is called and what it is worth
-const LOOK = { sawhorse: 'barricade', log: 'driftwood', sandbags: 'sandbags', cones: 'cones', lava: 'lava rock', coconuts: 'coconuts', cooler: 'cooler' };
 const TRICKS = { flip: ['Early grab', '360 shove-it'], big: ['Boneless', 'Method air'], over: ['Kickflip', 'Heelflip'] };
 const called = a => a.over ? (a.T > 1.45 ? 'Double ' + TRICKS.over[a.dir > 0 ? 1 : 0].toLowerCase() : TRICKS.over[a.dir > 0 ? 1 : 0]) : TRICKS[a.kind][a.dir > 0 ? 1 : 0];   // rider.js turns the board twice in a long jump
 // camera angles: metres behind her, metres up, degrees swung round her, degrees of tilt, width of view, degrees she is looked past (up: sky, down: road)
@@ -106,7 +108,7 @@ export class Game {
   put(seed) {
     const r = rng(seed), P = this.path, C = this.course;
     // the bodies are made once and only change their places
-    this.things ||= lot(C, 16, 18, 18); this.cars ||= fleet(C, 30);
+    this.things ||= lot(C, 16, 18, 18); this.cars ||= fleet(C, 30); deal(C, this.things, seed);
     for (const t of this.things) Object.assign(t, { s: -1e6, u: 0, jump: 1, gone: 1, over: 0, hit: 0, passed: 0 }); for (const c of this.cars) Object.assign(c, { s: -1e6, u: 0, v: 9, dir: 1, on: false, off: true, held: 0 });
     const spots = [], used = { barrier: 0, cones: 0, rock: 0 }, all = {}; for (const k in used) all[k] = this.things.filter(t => t.kind === k);
     // all of them can be jumped, none of them lies in the first stretch or in the middle of a bend
@@ -152,7 +154,7 @@ export class Game {
     this.traffic(dt); this.rival(dt); if (this.crash || this.done) return;
     // wild chickens fly up as she comes: nobody is hurt, and it is worth a little
     if (this.moa) for (const m of this.moa) if (m.up && !m.paid && b.s > m.s) { m.paid = 1; if (abs(m.u - b.u) < 3) this.award(60, 'Chicken skin!', 'near'); } else if (!m.up) m.paid = 0;
-    for (const t of this.things) { if (t.gone || this.net?.ghost > 0) continue; const d = t.s - b.s; if (d < .25 && d > -.55 - b.v * dt) { if (abs(b.u - t.u) < t.w + .04) { if (b.y > t.h * .62) { t.gone = 1; t.over = 1; this.award(180, 'Over the ' + (LOOK[t.look] || { barrier: 'barrier', cones: 'cones', rock: 'rock' }[t.kind]), 'trick'); } else if (t.kind === 'cones') { t.gone = 1; t.hit = this.time; t.v = b.v; b.v *= .74; this.shake = 1; this.events.push(['cones']); } else { t.gone = 1; t.hit = this.time; t.v = b.v; this.fall(t.kind); return; } } } }
+    for (const t of this.things) { if (t.gone || this.net?.ghost > 0) continue; const d = t.s - b.s; if (d < .25 && d > -.55 - b.v * dt) { if (abs(b.u - t.u) < t.w + .04) { if (b.y > t.h * .62) { t.gone = 1; t.over = 1; this.award(180, 'Over the ' + (HURDLES[t.look]?.say || { barrier: 'barrier', cones: 'cones', rock: 'rock' }[t.kind]), 'trick'); } else if (t.kind === 'cones') { t.gone = 1; t.hit = this.time; t.v = b.v; b.v *= .74; this.shake = 1; this.events.push(['cones']); } else { t.gone = 1; t.hit = this.time; t.v = b.v; this.fall(t.kind); return; } } } }
     this.shake = max(this.shake, b.strain * .42);
   }
   traffic(dt) {
