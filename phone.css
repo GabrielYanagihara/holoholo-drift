@@ -39,3 +39,5 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 @media (max-height:345px) and (orientation:landscape){:root{--map:64px}[data-steer=arrows] #thumbs .l{flex-direction:row-reverse;align-items:flex-end}[data-steer=arrows] #power{left:max(18px,env(safe-area-inset-left,0px));bottom:calc(18px + var(--safe) + clamp(84px,24vmin,112px) + 6px);width:56px}}
 /* the smallest phones: sound, steering and the maker's links closer together, clear of the modes */
 
+/* held upright the thumbs stand above the line that says who made this, so that nobody opens a link while riding */
+@media (max-aspect-ratio:11/10){#thumbs{padding-bottom:calc(60px + var(--safe))}#me-by{bottom:calc(8px + var(--safe,0px))}}
