@@ -124,3 +124,4 @@ body.title #me-by{display:none}#me-by span b{font-weight:800}#me-by>span{margin-
 @media (max-aspect-ratio:11/10) and (max-height:700px){#roads span{display:none}#roads{--h:42cqh}#title section{height:62%}}
 @media (max-height:480px) and (min-aspect-ratio:11/10){#roads{--h:46cqh}#roads b{font-size:17px}#roads div{gap:4px}#title section{top:52px}}
 @media (prefers-reduced-motion:reduce){#roads button{transition:none}#roads :is(span,em){animation:none!important}}
+#tail{order:3;margin-left:8px;min-height:48px;padding:0 16px;border-radius:99px;background:var(--glass2);box-shadow:inset 0 0 0 1px var(--edge);font-size:15px;font-weight:800;white-space:nowrap}#tail:hover{background:#1b2c68e0}@media (max-width:480px){#tail{position:absolute;right:0;top:-46px;min-height:40px;font-size:13px;padding:0 13px}}@media (max-height:480px) and (min-aspect-ratio:11/10){#tail{min-height:44px;font-size:13px}}
