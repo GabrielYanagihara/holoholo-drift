@@ -6,7 +6,8 @@ import schofield from './lands/schofield.js';
 import pearl from './lands/pearl.js';
 import kokohead from './lands/kokohead.js';
 import haleakala from './lands/haleakala.js';
-export const COURSES = [sandys, northshore, mililani, schofield, pearl, kokohead, haleakala];
+import skyline from './lands/skyline.js';
+export const COURSES = [sandys, northshore, mililani, schofield, pearl, kokohead, haleakala, skyline];
 Object.assign(kokohead, { edge: ['Tipping!', 'lean back in'], motto: 'Longboard the islands. Stay between the rails.' });
 // what drives there (a name twice is twice as common) and what lies on the road, unless the place says so itself
 const DRIVE = {

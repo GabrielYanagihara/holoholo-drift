@@ -16,7 +16,7 @@ On a phone the buttons are on the screen. If a wheel crosses the white line, you
 
 ## The places
 
-Oʻahu: Sandy Beach, North Shore, Mililani, Schofield, Pearl Harbor, Koko Head Rails. Maui: Haleakalā.
+Oʻahu: Sandy Beach, North Shore, Mililani, Schofield, Pearl Harbor, Koko Head Rails, Skyline. Maui: Haleakalā.
 
 The real places are for looking at, not for copying the game: the Koko Crater tramway is a hiking trail with a dangerous trestle, and Haleakalā's ʻāhinahina (silverswords) are protected and die when the ground around them is walked on.
 

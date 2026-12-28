@@ -11,6 +11,7 @@ const WHERE = {
   mililani: [{ a: 75, b: 165, from: 'sprinkler', side: 1 }, { a: 1190, b: 1290, from: 'spring', side: -1 }, { a: 1900, b: 1985, from: 'hose', side: -1 }, { a: 2480, b: 2580, from: 'hydrant', side: 1 }],
   schofield: [{ a: 80, b: 175, from: 'sprinkler', side: -1 }, { a: 1480, b: 1580, from: 'rain', side: 1 }, { a: 2185, b: 2285, from: 'spring', side: 1 }, { a: 2900, b: 2990, from: 'rain', side: 1 }],
   pearl: [{ a: 80, b: 165, from: 'hose', side: -1 }, { a: 1330, b: 1425, from: 'hydrant', side: 1 }, { a: 2190, b: 2320, from: 'rain', side: 1 }, { a: 2900, b: 2990, from: 'sprinkler', side: 1 }],
+  skyline: [{ a: 84, b: 170, from: 'rain', side: 1 }, { a: 770, b: 860, from: 'rain', side: 1 }, { a: 1475, b: 1560, from: 'rain', side: 1 }, { a: 2030, b: 2115, from: 'rain', side: 1 }],
   haleakala: [{ a: 80, b: 180, from: 'rain', side: 1 }, { a: 960, b: 1070, from: 'rain', side: 1 }, { a: 2205, b: 2320, from: 'spring', side: -1 }, { a: 2700, b: 2800, from: 'rain', side: 1 }],
 };
 const WET = .52, SOFT = 9, WIDE = 15, SPLIT = 45, MOST = 6;
