@@ -23,16 +23,16 @@ export function wake() {
   (async () => { const q = [...files]; await Promise.all([0, 1, 2].map(async () => { while (q.length) await make(q.shift()); })); })(); if (road) place(road);
 }
 const QUIET = .15, SONG = .78;   // the band and the songs play behind the wheels: the songs a little, the band further
-// ---------- the songs: two of Gabriel's own, and now and then a round of the band that is made here (it also plays when a song cannot be fetched)
-export const SONGS = [{ name: 'Pacific Glide', file: 'song-pacific-glide' }, { name: 'Carving Through Palms', file: 'song-carving-through-palms' }, { name: 'Holoholo beat', file: null }];
-const juke = { i: Math.random() < .5 ? 0 : 1, el: null, g: null, on: true, held: false, since: 0, bad: new Set(), hear: null }, BAND = 74;
+// ---------- the songs: Gabriel's own, and now and then a round of the band that is made here (it also plays when a song cannot be fetched)
+export const SONGS = [{ name: 'Pacific Glide', file: 'song-pacific-glide' }, { name: 'Carving Through Palms', file: 'song-carving-through-palms' }, { name: 'Pacific Downhill Run', file: 'song-pacific-downhill-run' }, { name: 'Holoholo beat', file: null }];
+const juke = { i: Math.random() * SONGS.filter(s => s.file).length | 0, el: null, g: null, on: true, held: false, since: 0, bad: new Set(), hear: null }, BAND = 74;
 function songs() { const e = juke.el = new Audio(); e.preload = 'auto'; e.addEventListener('ended', () => skip()); e.addEventListener('error', () => { if (!e.getAttribute('src')) return; juke.bad.add(juke.i); skip(); }); juke.g = gain(0, out); A.createMediaElementSource(e).connect(juke.g); put(); }
 const song = () => juke.bad.has(juke.i) ? null : SONGS[juke.i].file;
 // the song that is chosen now is laid on, and set going unless the game is paused
 function put() { if (!A) return; const f = song(), e = juke.el; juke.since = A.currentTime; if (f) { e.src = 'sound/' + f + '.m4a'; go(); } else e.pause(); level(1, .6); juke.hear?.(); }
 const go = () => { if (juke.on && !juke.held && song()) juke.el?.play()?.catch?.(() => { }); };
 function level(k, slow) { const t = A.currentTime, f = juke.on && song(); juke.g.gain.setTargetAtTime(f ? SONG * k : 0, t, slow); music.gain.setTargetAtTime(juke.on && !f ? QUIET * k : 0, t, slow); }
-export function skip() { juke.i = (juke.i + 1) % SONGS.length; if (juke.bad.has(juke.i) && juke.bad.size < 2) juke.i = (juke.i + 1) % SONGS.length; if (A) put(); else juke.hear?.(); }
+export function skip() { do juke.i = (juke.i + 1) % SONGS.length; while (juke.bad.has(juke.i)); if (A) put(); else juke.hear?.(); }
 export const playing = () => ({ name: SONGS[juke.i].name, on: juke.on }), changed = f => { juke.hear = f; f(); };
 export function songsOn(v) { juke.on = v; if (A) { v ? go() : juke.el.pause(); level(1, .1); } juke.hear?.(); }
 export const mute = v => { on = !v; if (out) out.gain.setTargetAtTime(on ? .9 : 0, A.currentTime, .05); };
