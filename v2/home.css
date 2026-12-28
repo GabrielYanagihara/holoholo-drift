@@ -1,0 +1,126 @@
+/* the first screen, and the look all other screens share: the picture comes first, one thing is yellow, the rest is quiet glass */
+:root{--glass:#0f1c4a8f;--glass2:#0f1c4ab8;--edge:#ffffff26;--r:14px}
+.main{border:0;border-radius:var(--r);box-shadow:0 6px 22px #0a143a59;transition:transform .15s,background .15s,box-shadow .15s}.main:hover{background:#ffd35c;transform:translateY(-1px);box-shadow:0 9px 26px #0a143a66}.main:active{transform:translateY(1px);box-shadow:0 3px 12px #0a143a59}
+.plain,.coffee{border:0;border-radius:var(--r);background:var(--glass2);color:var(--paper);box-shadow:inset 0 0 0 1px var(--edge);font:700 15px/1 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;min-height:46px;padding:0 16px;transition:background .15s}.plain:hover,.coffee:hover{background:#1b2c68e0}.coffee svg{stroke:var(--sun)}
+.sheet .main,#hold .main{font-size:20px;min-height:52px;padding:0 1.5em}.sheet .row,#hold .row{gap:10px}
+#shop .box,#ctl>div,#how>div{border:0;box-shadow:inset 0 0 0 1px var(--edge),0 18px 60px #060d2a66;background:#111e4df0}#pl li{border:0}#how li{border-radius:12px}
+
+#title{position:fixed;inset:0;transition:opacity .3s;--x:max(24px,4.2vw,env(safe-area-inset-left,0px));--xr:max(24px,4.2vw,env(safe-area-inset-right,0px));--y:calc(max(24px,4.6vh) + var(--safe))}body:not(.title) #title{opacity:0;pointer-events:none;visibility:hidden}
+/* a shade in the colour of ink, only where words stand */
+#title::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0b1740b8,#0b174066 30%,#0b174000 58%),linear-gradient(0deg,#0b174080,#0b174000 45%)}
+#title>*{position:absolute}
+#title header{left:var(--x);top:max(22px,4.2vh,calc(env(safe-area-inset-top,0px) + 8px))}
+#title h1{font:400 clamp(44px,7.4vh,76px)/1 "Dela Gothic One","Hiragino Kaku Gothic StdN",sans-serif;letter-spacing:-.015em;white-space:nowrap;-webkit-text-stroke:0;text-shadow:0 2px 18px #0b174073}
+#title h1{width:max-content}#title header p{margin-top:10px;font-size:15px;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 8px #0b1740b3}
+#tools{right:var(--xr);top:max(22px,4.2vh,calc(env(safe-area-inset-top,0px) + 8px));display:flex;gap:8px}
+#tools button{display:grid;place-items:center;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge);transition:background .15s}#tools button:hover{background:var(--glass2)}#tools svg,#title .row svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#snd .no,#snd.off .yes{display:none}#snd.off .no{display:inline}#tools .steerb{order:-1;width:auto;padding:0 16px;border-radius:99px;font-size:14px;white-space:nowrap}
+#title section{left:var(--x);bottom:var(--y);width:min(640px,50vw)}
+/* two ways to ride */
+#modes{display:inline-flex;gap:4px;padding:4px;border-radius:99px;background:var(--glass2);box-shadow:inset 0 0 0 1px var(--edge)}#modes button{min-height:40px;padding:0 20px;border-radius:99px;font-size:15px;font-weight:800;white-space:nowrap;transition:background .15s,color .15s}#modes button:hover{background:#ffffff1f}#modes button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+
+
+
+
+
+
+@keyframes open{from{opacity:0;transform:translateY(6px)}}
+
+/* what to do with it: as wide as the pictures */
+#title .row{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;margin:0}#title .row button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:58px;padding:0 10px;border-radius:16px;white-space:nowrap}#ride{font-size:23px}#ride svg{fill:currentColor!important;width:18px!important;height:18px!important}
+/* who made it: a button for coffee, the name below */
+#by{right:var(--xr);bottom:var(--y);display:grid;justify-items:end;gap:8px}#by p{margin:0;font-size:14px;font-weight:700;text-shadow:0 1px 6px #0b1740cc}#by p a{color:inherit;text-decoration:none;display:inline-block;padding:5px 0}#by p a:hover{text-decoration:underline;text-underline-offset:3px}
+#by .kofi{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 13px;border-radius:99px;background:var(--sun);color:var(--ink);font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap;box-shadow:0 5px 18px #0a143a59;transition:background .15s,transform .15s}#by .kofi:hover{background:#ffd35c;transform:translateY(-1px)}#by .kofi svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:1180px) and (min-aspect-ratio:11/10){#title section{width:min(600px,62vw)}#title .row button:not(#ride){font-size:14px;gap:7px}}
+@media (max-width:860px) and (min-aspect-ratio:11/10) and (min-height:481px){#title .row{grid-template-columns:1fr 1fr}#title .row #ride{grid-column:1/3}}
+
+/* a big screen, seen from further away */
+@media (min-width:1700px) and (min-height:900px){#title header p,#by p{font-size:18px}#title section{width:min(860px,46vw)}#modes button{font-size:18px;min-height:48px;padding:0 26px}#title .row{gap:11px}#title .row button{min-height:68px;font-size:18px}#title .row #ride{font-size:28px}#tools button{width:56px;height:56px}#tools svg{width:26px;height:26px}#by .kofi{font-size:17px;min-height:48px;padding:0 21px 0 17px}}
+
+/* held upright: the picture above, everything to choose below it, in reach of a thumb */
+@media (max-aspect-ratio:11/10){
+#title{--x:max(16px,env(safe-area-inset-left,0px));--xr:max(16px,env(safe-area-inset-right,0px));--y:calc(12px + var(--safe))}
+#title::before{background:linear-gradient(0deg,#0b1740e6,#0b1740a6 30%,#0b174000 56%),linear-gradient(180deg,#0b174073,#0b174000 20%)}
+#title h1{font-size:clamp(18px,5.6vw,60px);line-height:46px}#title header p{margin-top:2px;font-size:13px}#tools .steerb{padding:0 12px;font-size:13px}
+#title section{right:var(--xr);width:auto;bottom:calc(var(--y) + 50px)}
+
+#title .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#title .row #ride{grid-column:1/3;min-height:56px}#title .row button{padding:0 6px;min-height:48px;border-radius:14px}
+#by{left:var(--x);right:var(--xr);display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center}#by p{font-size:13px}#by .kofi{min-height:36px;font-size:13px;padding:0 13px 0 10px}}
+@media (min-width:600px) and (max-aspect-ratio:11/10){#title h1{line-height:1}}
+@media (max-width:360px){#title .row button:not(#ride){font-size:13px;gap:5px;padding:0 4px;letter-spacing:-.01em}#title .row svg{width:16px;height:16px}#by p{font-size:12px}#by .kofi{font-size:12px}}
+@media (max-aspect-ratio:11/10) and (max-height:600px){#title header p{display:none}#title .row{gap:7px}#title .row button{min-height:44px}#title .row #ride{min-height:48px}}
+/* a phone on its side, or a very low window */
+@media (max-height:480px) and (min-aspect-ratio:11/10){
+#title{--y:calc(12px + var(--safe));--x:max(16px,env(safe-area-inset-left,0px));--xr:max(16px,env(safe-area-inset-right,0px))}#title header,#tools{top:max(12px,env(safe-area-inset-top,0px))}#title h1{font-size:30px}#title header p{display:none}#title section{width:min(480px,64vw)}
+#modes button{min-height:36px;font-size:13px;padding:0 15px}#title .row{gap:6px}#title .row button{min-height:46px;border-radius:13px;padding:0 6px}#ride{font-size:18px}#title .row button:not(#ride){font-size:13px;gap:6px}#title .row svg{width:17px;height:17px}#by{gap:4px}#by p{font-size:12px}#by .kofi{min-height:36px;font-size:13px;padding:0 13px 0 10px}}
+@media (max-height:330px) and (min-aspect-ratio:11/10){#title header,}
+@media (prefers-reduced-motion:reduce){}
+
+/* who made this one: small, at the bottom in the middle of every ride. the words let clicks through, the links do not */
+#me-by{position:fixed;left:50%;bottom:calc(10px + var(--safe,0px));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:4px;padding:3px 5px 3px 13px;border-radius:99px;background:#0f1c4a8f;box-shadow:inset 0 0 0 1px #ffffff26;color:#fff;font:700 13px/1 "M PLUS Rounded 1c",system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+body.title #me-by{display:none}#me-by span b{font-weight:800}#me-by>span{margin-right:5px}
+#me-by a{position:relative;display:grid;place-items:center;min-width:32px;height:32px;border-radius:50%;color:inherit;text-decoration:none;pointer-events:auto;transition:background .15s}#me-by a:hover,#me-by a:focus-visible{background:#ffffff30}
+#me-by svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#me-by .dm{padding:0 11px;border-radius:99px;background:var(--sun);color:var(--ink);font-weight:800}#me-by .dm:hover,#me-by .dm:focus-visible{background:#ffd35c}
+#dmtip{position:absolute;right:0;bottom:calc(100% + 11px);width:max-content;max-width:min(250px,80vw);padding:10px 14px;border-radius:13px;background:#fff;color:var(--ink);font-size:14px;line-height:1.35;white-space:normal;box-shadow:0 8px 26px #0a143a73;opacity:0;visibility:hidden;transform:translateY(5px);transition:opacity .15s,transform .15s,visibility .15s}
+#dmtip::after{content:"";position:absolute;right:17px;top:100%;border:7px solid transparent;border-top-color:#fff}#me-by .dm:hover #dmtip,#me-by .dm:focus-visible #dmtip{opacity:1;visibility:visible;transform:none}
+#tip{margin-bottom:46px}
+@media (max-width:620px){#me-by{font-size:11px;padding-left:10px;gap:1px}#me-by a{min-width:30px;height:30px}#me-by svg{width:16px;height:16px}}
+
+/* the last play: a card when a ride is over, and a button for it in the bar */
+#lastplay{display:inline-flex;align-items:center;gap:6px;height:32px;min-height:0;padding:0 12px 0 9px;margin:0 7px 0 -8px;border:0;border-radius:99px;background:#ffffff26;color:#fff;font:800 13px/1 "M PLUS Rounded 1c",system-ui,sans-serif;pointer-events:auto}#lastplay[hidden]{display:none}#lastplay:hover{background:#ffffff40}
+#play{position:fixed;z-index:7;right:max(24px,4vw);bottom:calc(max(76px,11vh) + var(--safe,0px));width:min(330px,calc(100vw - 32px));padding:18px;border-radius:20px;background:#111e4df0;color:#fff;box-shadow:inset 0 0 0 1px #ffffff26,0 18px 60px #060d2a66;transition:opacity .25s,transform .25s}#play.off{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(14px)}
+#play b{display:flex;align-items:center;gap:9px;font:400 20px/1.15 "Dela Gothic One",sans-serif;padding-right:26px}#play b svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--sun);stroke-width:2}#play p{margin:8px 0 12px;font-size:14px;font-weight:700;line-height:1.4}#play .main{width:100%;min-height:50px;font-size:18px}#play div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#play div:has([hidden]){grid-template-columns:1fr}#play #pnote{margin:11px 0 0;font-size:12.5px;opacity:.85}
+#pclose{position:absolute;top:10px;right:10px;width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;background:none;color:#fff;font-size:22px;line-height:1}#pclose:hover{background:#ffffff26}
+@media (max-aspect-ratio:11/10){#play{right:16px;left:16px;width:auto;bottom:auto;top:calc(84px + var(--safe,0px));padding:14px}}
+@media (max-width:620px){#lastplay{font-size:0;gap:0;padding:0 8px;margin:0 3px 0 -6px}}
+/* two names to thank: on two short lines, clear of the buttons */
+#by p{max-width:min(290px,24vw);text-align:right;line-height:1.35;text-wrap:balance}#by p a{padding:1px 0;text-decoration:underline;text-decoration-color:#ffffff66;text-underline-offset:3px}
+@media (max-width:1000px) and (min-aspect-ratio:11/10){#by p{max-width:190px;font-size:12px}}
+@media (max-aspect-ratio:11/10){#by p{max-width:none;text-align:center;font-size:11.5px;width:100%}}
+/* the song in the pause sheet */
+#hold .tune{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:18px 0 0;font-size:16px;font-weight:700}#hold .tune svg{width:22px;height:22px;fill:none;stroke:var(--sun);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#hold .tune b{font-size:17px;margin-right:6px}#hold .tune .plain{min-height:36px;font-size:14px;padding:0 13px}#hold .tune [hidden]{display:none}
+
+/* who rides: a small switch beside the ways to ride */
+[hidden]{display:none!important}
+#pair{display:inline-flex;gap:4px;padding:4px;margin-right:8px;border-radius:99px;background:var(--glass2);box-shadow:inset 0 0 0 1px var(--edge)}#pair button{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 5px;border-radius:99px;font-size:15px;font-weight:800;white-space:nowrap;transition:background .15s,color .15s}#pair button:hover{background:#ffffff1f}#pair button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+#pair i{width:32px;height:32px;border-radius:50%;background:#7fb6e6 50%/cover}#pair [data-w=kyla] i{background-image:url(skaters/kyla-face.webp)}#pair [data-w=gabe] i{background-image:url(skaters/gabe-face.webp)}
+#title .row:has(#shopb[hidden]){grid-template-columns:1.15fr 1fr}#pair,#modes{vertical-align:middle}
+@media (max-aspect-ratio:11/10){#title .row:has(#shopb[hidden]) #mates{grid-column:1/3}}
+@media (max-width:480px){#pair{margin-right:5px;padding:3px}#pair button{min-height:36px;font-size:13px;padding:0 10px 0 3px;gap:5px}#pair i{width:28px;height:28px}#modes{padding:3px}#modes button{min-height:36px;font-size:13px;padding:0 11px}}
+@media (max-width:360px){#pair i{display:none}#pair button{padding:0 9px}#modes button{padding:0 9px}}
+@media (max-height:480px) and (min-aspect-ratio:11/10){#pair button{min-height:36px;font-size:13px}#pair i{width:27px;height:27px}}
+/* from road to road: a slanted edge brings the next picture in behind the menu, which stays where it is. transforms and opacity only, so that nothing here waits for the road to be built */
+#wipe{position:fixed;inset:0;overflow:hidden;visibility:hidden;pointer-events:none;--d:1}#wipe.on{visibility:visible}#wipe.gone{opacity:0;visibility:hidden;transition:opacity .55s,visibility 0s .55s}
+#wipe>*{position:absolute;inset:0 -20vh;overflow:hidden;transform:translateX(0%) skewX(-12deg);will-change:transform}#wipe u{background:var(--sun)}#wipe p{position:absolute;inset:0;margin:0;transform:skewX(12deg) translateX(0%);will-change:transform}#wipe img{position:absolute;left:20vh;top:0;width:100vw;height:100%;object-fit:cover}
+#wipe.on u{animation:wipe .50s cubic-bezier(.5,0,.15,1) both}#wipe.on div{animation:wipe .56s .06s cubic-bezier(.5,0,.15,1) both}#wipe.on p{animation:wiped .56s .06s cubic-bezier(.5,0,.15,1) both}#wipe.on img{animation:settle 4s cubic-bezier(.1,.6,.2,1) both}
+@keyframes wipe{from{transform:translateX(calc(var(--d)*112%)) skewX(-12deg)}to{transform:translateX(0%) skewX(-12deg)}}@keyframes wiped{from{transform:skewX(12deg) translateX(calc(var(--d)*-112%))}to{transform:skewX(12deg) translateX(0%)}}@keyframes settle{from{transform:scale(1.07)}to{transform:none}}
+#ride.wait{animation:wait .7s ease-in-out infinite alternate}@keyframes wait{to{opacity:.6}}
+@media (prefers-reduced-motion:reduce){#wipe.on>*,#wipe.on p,#wipe.on img,#ride.wait{animation:none}}
+/* the very first time there is nothing to keep on the screen yet: the picture of the road stands behind the words */
+#load{background:linear-gradient(#0b174073,#0b174073),var(--p,none) 50%/cover,#1273d6}
+
+/* the roads on a wheel that turns up and down: the one in the middle is the largest, the others lean away from it over the edge */
+#title section{top:calc(max(22px,4.2vh) + clamp(44px,7.4vh,76px) + 44px);width:min(640px,46vw);display:flex;flex-direction:column;align-items:flex-start}#title section>*{flex:none}#title section .row{width:100%}
+#title::before{background:linear-gradient(90deg,#0b1740eb,#0b1740b3 24%,#0b174033 46%,#0b174000 60%),linear-gradient(0deg,#0b174066,#0b174000 30%)}
+#title #wheel{flex:1 1 0;min-height:0;width:100%;position:relative;display:flex;flex-direction:column;align-items:center;margin:8px 0 12px;touch-action:none}
+#wheel>button{flex:none;display:grid;place-items:center;width:88px;height:32px;min-height:0;padding:0;margin-right:24%;background:none;border:0;z-index:3;transition:transform .15s}#wheel>button svg{width:36px;height:18px;fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 5px #0b1740)}#up:hover{transform:translateY(-3px)}#down:hover{transform:translateY(3px)}#up:active,#down:active{transform:scale(.86)}
+#roads{position:relative;flex:1 1 0;min-height:0;width:100%;container-type:size;--h:25cqh}
+#roads::before{content:"";position:absolute;left:-14px;top:0;bottom:0;width:90px;border-left:4px solid #ffffff26;border-radius:50%/50%;-webkit-mask:linear-gradient(#0000,#000 25% 75%,#0000);mask:linear-gradient(#0000,#000 25% 75%,#0000)}
+#roads button{position:absolute;left:0;top:calc(50% - var(--h)/2);width:100%;height:var(--h);padding:0;overflow:hidden;text-align:left;border:0;border-radius:18px;background:var(--p) 50% 42%/cover #22386c;box-shadow:0 8px 24px #0a143a66;transform-origin:0 50%;backface-visibility:hidden;will-change:transform;touch-action:none;transform:perspective(900px) translate3d(var(--dx),calc(var(--h)*var(--dy)),0) rotateX(var(--r)) scale(var(--k));opacity:var(--a);transition:transform .42s cubic-bezier(.2,1.25,.35,1),opacity .3s}
+#roads button.round{transition:opacity .2s}
+#roads{--dx:0px}#roads button{--dx:90px;--dy:2.5;--r:-60deg;--k:.4;--a:0;pointer-events:none}
+#roads [data-o="0"]{--dx:0px;--dy:0;--r:0deg;--k:1;--a:1;pointer-events:auto;z-index:3}
+#roads [data-o="1"],#roads [data-o="-1"]{--dx:20px;--dy:.955;--r:-20deg;--k:.79;--a:1;pointer-events:auto;z-index:2}#roads [data-o="2"],#roads [data-o="-2"]{--dx:52px;--dy:1.66;--r:-34deg;--k:.66;--a:.92;pointer-events:auto;z-index:1}
+#roads [data-o="-1"]{--dy:-.955;--r:20deg}#roads [data-o="-2"]{--dy:-1.66;--r:34deg}#roads [data-o="-3"],#roads [data-o="-4"]{--dy:-2.2;--r:60deg}#roads [data-o="3"]{--dy:2.2}
+#roads button::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1740e6,#0b174099 42%,#0b174000 82%);transition:opacity .3s}#roads button::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #7f9be080;transition:box-shadow .2s}#roads [data-o="0"]::before{opacity:.86}#roads [data-o="0"]::after{box-shadow:inset 0 0 0 5px var(--sun)}#roads button:not([data-o="0"]):hover::after{box-shadow:inset 0 0 0 3px #fff}#roads button:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
+#roads div{position:absolute;inset:0 24px 0 32px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3cqh}#roads div>*{flex:none}
+#roads b{font:400 clamp(20px,8.6cqh,46px)/1 "Dela Gothic One",sans-serif;letter-spacing:-.01em;white-space:nowrap;text-shadow:0 2px 10px #0b1740b3}#roads span{font-size:clamp(12px,3.1cqh,18px);line-height:1.2;font-weight:700;text-shadow:0 1px 6px #0b1740}#roads em{font-style:normal;font-size:clamp(13px,3.6cqh,21px);line-height:1;font-weight:800;color:var(--sun);font-variant-numeric:tabular-nums}#roads div{gap:1.5cqh}
+#roads button:not([data-o="0"]) :is(span,em){display:none}#roads [data-o="0"] :is(span,em){animation:open .3s .12s backwards}
+@media (max-width:1180px) and (min-aspect-ratio:11/10){#title section{width:min(600px,56vw)}}
+@media (max-aspect-ratio:11/10){#title section{top:auto;width:auto;height:min(58%,600px)}#title::before{background:linear-gradient(0deg,#0b1740f0,#0b1740b8 40%,#0b174000 68%),linear-gradient(180deg,#0b174073,#0b174000 20%)}#title #wheel{margin:4px 0 8px}#wheel>button{height:26px;margin-right:0}#roads{--h:36cqh}#roads [data-o="1"]{--dy:.90;--dx:10%}#roads [data-o="-1"]{--dy:-.90;--dx:10%}#roads [data-o="2"],#roads [data-o="-2"]{--a:0;pointer-events:none}#roads::before{display:none}#roads b{font-size:clamp(20px,12cqh,44px)}#roads span{font-size:clamp(12px,5cqh,18px)}#roads em{font-size:clamp(13px,5.4cqh,20px)}#roads div{inset:0 14px 0 20px}#roads button{border-radius:14px}}
+@media (max-height:480px) and (min-aspect-ratio:11/10){#title section{top:58px;width:min(480px,60vw)}#title #wheel{margin:2px 0 5px}#wheel>button{height:18px}#wheel>button svg{height:12px}#roads{--h:42cqh}#roads [data-o="2"],#roads [data-o="-2"]{--a:0;pointer-events:none}#roads [data-o="1"]{--dy:.8;--k:.62}#roads [data-o="-1"]{--dy:-.8;--k:.62}#roads b{font-size:20px}#roads span{display:none}#roads em{font-size:12px}#roads button{border-radius:12px}#roads [data-o="0"]::after{box-shadow:inset 0 0 0 3px var(--sun)}}
+#title .picks{display:flex;align-items:center}
+@media (max-aspect-ratio:11/10) and (max-height:700px){#roads span{display:none}#roads{--h:42cqh}#title section{height:62%}}
+@media (max-height:480px) and (min-aspect-ratio:11/10){#roads{--h:46cqh}#roads b{font-size:17px}#roads div{gap:4px}#title section{top:52px}}
+@media (prefers-reduced-motion:reduce){#roads button{transition:none}#roads :is(span,em){animation:none!important}}
