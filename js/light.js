@@ -30,7 +30,7 @@ const LAYER = 1;
 export const caster = (geo, material) => { const m = new THREE.Mesh(geo, material); m.layers.set(LAYER); m.userData.cast = 1; return m; };
 // tells three.js where a thing of many copies really is, so that it is left out when nobody can see it. pad: how far a copy reaches
 export function around(g, name, pad) { const a = g.attributes[name], n = a.itemSize, b = new THREE.Box3(), v = new THREE.Vector3(); for (let i = 0; i < a.count; i++) b.expandByPoint(v.set(a.array[i * n], a.array[i * n + 1], a.array[i * n + 2])); g.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); g.boundingSphere.radius += pad; return g; }
-export const castMat = (vertexShader = 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader = 'precision highp float;void main(){gl_FragColor=vec4(1.);}', o = {}) => new THREE.ShaderMaterial({ vertexShader, fragmentShader, side: THREE.DoubleSide, ...o, uniforms: { uTime: U.uTime, ...(o.uniforms || {}) } });
+export const castMat = (vertexShader = 'void main(){gl_Position=projectionMatrix*(modelViewMatrix*vec4(position,1.));}', fragmentShader = 'precision highp float;void main(){gl_FragColor=vec4(1.);}', o = {}) => new THREE.ShaderMaterial({ vertexShader, fragmentShader, side: THREE.DoubleSide, ...o, uniforms: { uTime: U.uTime, ...(o.uniforms || {}) } });
 export class SunMap {
   constructor(lite) {
     this.lite = lite; this.n = 0; this.view = [[lite ? 17 : 23, .62], [100, .86]].map(([half, ahead], i) => {

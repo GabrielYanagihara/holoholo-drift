@@ -7,10 +7,10 @@ const END = /* glsl */`
 #if defined(CAST)
  gl_Position=toSun(w.xyz);
 #else
- vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;
+ vW=w.xyz;gl_Position=projectionMatrix*(viewMatrix*w);
 #if defined(SKIN)||defined(CLOTH)||defined(LOW)
  // what is worn underneath gives way: it is drawn where it is, but counts as a little farther away
- if(sink!=0.){vec4 e=projectionMatrix*viewMatrix*vec4(w.xyz+normalize(w.xyz-cameraPosition)*sink,1.);gl_Position.z=e.z/e.w*gl_Position.w;}
+ if(sink!=0.){vec4 e=projectionMatrix*(viewMatrix*vec4(w.xyz+normalize(w.xyz-cameraPosition)*sink,1.));gl_Position.z=e.z/e.w*gl_Position.w;}
 #endif
 #endif
 }`;
@@ -421,7 +421,7 @@ export class Sunlight {
 }
 const OLD = new THREE.Color();
 // the shadow on the road: one sheet laid on the ground wherever the sun's picture falls. sharp where the feet are, soft where the head is, as real shadows are
-const SHADE_V = /* glsl */`uniform vec3 uSun,uSunC,uSunX,uSunY;uniform vec4 uGround;varying vec3 vW;void main(){vec3 w=uSunC+uSunX*position.x+uSunY*position.y;w-=uSun*dot(vec4(w,1.),uGround)/max(dot(uSun,uGround.xyz),.12);vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w+uGround.xyz*.010,1.);}`;
+const SHADE_V = /* glsl */`uniform vec3 uSun,uSunC,uSunX,uSunY;uniform vec4 uGround;varying vec3 vW;void main(){vec3 w=uSunC+uSunX*position.x+uSunY*position.y;w-=uSun*dot(vec4(w,1.),uGround)/max(dot(uSun,uGround.xyz),.12);vW=w;gl_Position=projectionMatrix*(viewMatrix*vec4(w+uGround.xyz*.010,1.));}`;
 const SHADE_F = COMMON_F + WETNESS + /* glsl */`
 #define LEAVES ${+COMMON_F.includes('float dapple(')}
 uniform vec3 uUmbra;

@@ -7,7 +7,7 @@ const PIC = n => new URL('../fx/' + n + '.webp', import.meta.url).href;
 const SPECK_V = /* glsl */`
 uniform float uT;uniform vec3 uSun,uGo;attribute vec4 aAt,aDir,aCol,aEx;varying vec4 vC;varying vec2 vQ,vUp;varying vec3 vW;varying float vK;varying vec4 vE;
 void main(){vQ=position.xy*2.;vC=aCol;vK=aDir.w;vE=aEx;vW=aAt.xyz;vUp=vec2(0.,1.);if(vK>6.5&&vK<8.5&&dot(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),uSun)>0.)vQ.x=-vQ.x;vec4 c=viewMatrix*vec4(aAt.xyz,1.);
- if(vK>4.5&&vK<5.5){vec4 q=vec4(aAt.xyz+vec3(vQ.x,0.,vQ.y)*aAt.w,1.);q.y+=dot(vec2(vQ.x,vQ.y)*aAt.w,aDir.xz)+.012;vW=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;return;}
+ if(vK>4.5&&vK<5.5){vec4 q=vec4(aAt.xyz+vec3(vQ.x,0.,vQ.y)*aAt.w,1.);q.y+=dot(vec2(vQ.x,vQ.y)*aAt.w,aDir.xz)+.012;vW=q.xyz;gl_Position=projectionMatrix*(viewMatrix*q);return;}
  vec3 d=mat3(viewMatrix)*(aDir.xyz-(vK>8.5&&vK<10.5?uGo*aEx.w:vec3(0.)));float l=length(d.xy);vec2 x=l>1e-4?d.xy/l:vec2(1.,0.),y=vec2(-x.y,x.x);l=min(l,.45);float st=aAt.w+l*.5,w=aAt.w;
  if(vK>1.5&&vK<2.5){float a=uT*5.+aAt.x*3.;x=vec2(cos(a),sin(a));y=vec2(-x.y,x.x)*(.35+.65*abs(sin(a*1.3+aAt.y)));float z=smoothstep(.9,2.6,-c.z);st=aAt.w*z;w*=.62*z;}
  if(vK>2.5&&vK<6.5){if(vK<3.5){float a=aEx.z;vec2 r=vec2(cos(a),sin(a));if(l<1e-4)x=vec2(1.,0.);x=mat2(r.x,r.y,-r.y,r.x)*x;y=vec2(-x.y,x.x);if(y.y<0.)y=-y;c.xy+=x*aAt.w*.80;st=aAt.w;w=aAt.w*(1.+.0*l);}else if(vK<4.5){vec3 u=mat3(viewMatrix)*vec3(0.,1.,0.);y=normalize(u.xy+vec2(1e-4,0.));x=vec2(y.y,-y.x)*aEx.z;st=aAt.w;c.xy+=y*aAt.w*.76;}else{float a=aEx.z+uT*.3*sign(aEx.z);x=vec2(cos(a),sin(a));y=vec2(-x.y,x.x);st=aAt.w;}vUp=vec2(dot(x,vec2(0.,1.)),dot(y,vec2(0.,1.)));}
@@ -74,7 +74,7 @@ export class Specks {
 }
 
 // ---------- marks the wheels leave: one long strip for every wheel, written round and round. they fade by themselves
-const LEN = 260, MARK_V = 'attribute vec4 aM,aC;varying vec4 vM,vC;varying vec3 vW;void main(){vM=aM;vC=aC;vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}';
+const LEN = 260, MARK_V = 'attribute vec4 aM,aC;varying vec4 vM,vC;varying vec3 vW;void main(){vM=aM;vC=aC;vW=position;gl_Position=projectionMatrix*(viewMatrix*vec4(position,1.));}';
 const MARK_F = COMMON_F + `varying vec4 vM,vC;varying vec3 vW;uniform float uLast;void main(){float e=abs(vM.x),age=(uTime-vM.z)/uLast;if(age>1.||vM.w<.01)discard;float n=vn(vec2(vM.y*34.,vM.x*4.))*.5+vn(vec2(vM.y*7.,vM.x*9.+3.))*.5,dry=smoothstep(.10+.55*age,.62+.40*age,n+.42*vM.w);
  float core=1.-smoothstep(.50,.98,e+.3*(n-.5)),rim=smoothstep(.45,.75,e)*(1.-smoothstep(.75,1.,e));vec3 c=mix(vC.rgb,vC.rgb*mix(.55,1.30,step(0.,vM.x)),rim*vC.a);float a=core*dry*vM.w*(1.-age)*smoothstep(60.,30.,distance(vW,cameraPosition));gl_FragColor=vec4(haze(c,vW),a*.8);}`;
 export class Marks {

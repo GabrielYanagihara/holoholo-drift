@@ -57,7 +57,7 @@ export class Kit {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Q, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 3, true)); g.setAttribute('aM', new THREE.BufferAttribute(M4, 4)); g.setIndex(new THREE.BufferAttribute(J, 1)); yield; g.computeBoundingSphere(); return g;
   }
 }
-const V = 'attribute vec3 color;attribute vec4 aM;varying vec3 vC,vW,vN;varying vec4 vM;void main(){vC=color;vM=aM;vN=mat3(modelMatrix)*normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
+const V = 'attribute vec3 color;attribute vec4 aM;varying vec3 vC,vW,vN;varying vec4 vM;void main(){vC=color;vM=aM;vN=mat3(modelMatrix)*normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*(viewMatrix*w);}';
 const F = COMMON_F + LIT + CLOUDY + /* glsl */`
 varying vec3 vC,vW,vN;varying vec4 vM;uniform float uNight,uBold,uDark;uniform vec3 uSky[2];uniform sampler2D uCliff;
 // stones of a dry wall: how near the joint, and which stone

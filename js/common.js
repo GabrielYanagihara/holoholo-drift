@@ -46,7 +46,8 @@ export const WETNESS = /* glsl */`
 uniform float uWet;uniform vec4 uPool[6];uniform vec2 uPoolK[6];
 // how wet it is here: the same everywhere, but for the stretches that lie under water (rain.js). xy to zw: along the road. x of K: how wet, y: how wide
 float wetHere(vec2 p){float k=uWet;for(int i=0;i<6;i++){float K=uPoolK[i].x;if(K<=uWet)continue;vec2 a=uPool[i].xy,b=uPool[i].zw-a,q=p-a;float d=length(q-b*clamp(dot(q,b)/max(dot(b,b),1e-3),0.,1.));k=max(k,mix(uWet,K,smoothstep(uPoolK[i].y,uPoolK[i].y-9.,d)));}return k;}
-float wetBase(vec2 p){return fbm(p*.05+3.7)*.78+fbm(p*.55)*.22;}
+// broad pools, puddles and splashes, one in the other: the ground is never wet from edge to edge
+float wetBase(vec2 p){return clamp(.5+1.55*(fbm(p*.055+3.7)*.16+fbm(p*vec2(.24,.21)+11.3)*.58+fbm(p*1.15+5.1)*.26-.5),0.,1.);}
 float wetness(vec2 p){return smoothstep(0.,.035,wetBase(p)-(1.-wetHere(p)));}
 `;
 // ---------- what stands in the sun's way. light.js draws it twice as the sun sees it, close by and far out; until it does, everything lies in the sun
@@ -108,7 +109,7 @@ void main(){vec3 p=position,n=normal;
  vec4 w=modelMatrix*vec4(p,1.);vN=normalize(mat3(modelMatrix)*n);vC=color;
 #endif
  {float d=length(w.xyz-cameraPosition);w.xyz+=vN*step(1e-6,uGrow)*max(uGrow*clamp(d*.22,.4,4.),uDot*.62*min(d,40.));}
- vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+ vW=w.xyz;gl_Position=projectionMatrix*(viewMatrix*w);}`;
 export const PAINT_F = COMMON_F + /* glsl */`
 varying vec3 vC,vW,vN;uniform float uGrow,uGloss,uInk,uLift,uGone;
 void main(){clipAt(vW);float ga=there(uGone);if(ga<.02)discard;vec3 n=normalize(vN),v=normalize(cameraPosition-vW);
@@ -129,12 +130,13 @@ export const ink = (w = .006, inst = false) => { const m = mat({ vertexShader: P
 // a hard blue shadow, laid flat on the road along the sunlight. water shows no shadow
 export const FLAT_V = /* glsl */`
 uniform vec3 uSun;uniform vec4 uGround;varying vec3 vW;
-vec4 flatten(vec3 w){float h=dot(vec4(w,1.),uGround);w-=uSun*max(h,0.)/max(dot(uSun,uGround.xyz),.15);vW=w;vec4 q=projectionMatrix*viewMatrix*vec4(w+uGround.xyz*.012,1.);return q;}`;
+vec4 flatten(vec3 w){float h=dot(vec4(w,1.),uGround);w-=uSun*max(h,0.)/max(dot(uSun,uGround.xyz),.15);vW=w;vec4 q=projectionMatrix*(viewMatrix*vec4(w+uGround.xyz*.012,1.));return q;}`;
 export const FLAT_F = COMMON_F + WETNESS + /* glsl */`
 varying vec3 vW;uniform float uDark;uniform vec3 uUmbra;void main(){clipAt(vW);gl_FragColor=vec4(uUmbra,uDark*(1.-.72*wetness(vW.xz)));}`;
 export const shadowMat = (vertexShader, uniforms, dark = .55) => mat({ vertexShader, fragmentShader: FLAT_F, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: { ...uniforms, uDark: { value: dark } },
   stencilWrite: true, stencilFunc: THREE.EqualStencilFunc, stencilRef: 0, stencilZPass: THREE.IncrementStencilOp });
 
+// in every shader: projectionMatrix*(viewMatrix*w), never projectionMatrix*viewMatrix*w. multiplied the other way round, depth is off by centimetres a few metres away, and thin layers on boards and signs flicker
 // geometry building: a pile of coloured primitives merged into one mesh
 export class Pile {
   constructor() { this.p = []; this.n = []; this.c = []; this.i = []; }

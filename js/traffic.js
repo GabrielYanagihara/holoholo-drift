@@ -24,7 +24,7 @@ void main(){vec3 p=position,n=normal;vUv=uv;vP=p;vNo=n;vHub=aHub;if(aHub>.5){vec
 #ifdef FLAT
  gl_Position=flatten(w.xyz);
 #else
- vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;
+ vW=w.xyz;gl_Position=projectionMatrix*(viewMatrix*w);
 #endif
 }`;
 const CAR_F = COMMON_F + LIT + /* glsl */`

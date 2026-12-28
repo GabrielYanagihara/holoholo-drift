@@ -133,9 +133,9 @@ export function mow(W, G, sA, sB, u, u0 = -u) {
 function open(W, G, sA, sB, z, lim = 6.31) { for (const m of G.children) { if (m.material !== W.landMat || m.userData.own) continue; const g = m.geometry, R = g.attributes.aR.array, I = g.index.array, J = []; for (let i = 0; i < I.length; i += 3) { let out = true; for (let k = 0; k < 3; k++) { const u = abs(R[I[i + k] * 2]), s = R[I[i + k] * 2 + 1] + z; if (u > lim || s < sA - .01 || s > sB + .01) { out = false; break; } } if (!out) J.push(I[i], I[i + 1], I[i + 2]); } if (J.length < I.length) g.setIndex(J); } }
 
 // darkness that lies on the road inside a tunnel, and lamps that burn by day
-const DARK_V = 'attribute float aK;varying float vK;varying vec3 vW;void main(){vK=aK;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
+const DARK_V = 'attribute float aK;varying float vK;varying vec3 vW;void main(){vK=aK;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*(viewMatrix*w);}';
 const gloom = W => { if (!W.gloom) { W.gloom = mat({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -3, vertexShader: DARK_V, fragmentShader: COMMON_F + 'varying float vK;varying vec3 vW;void main(){clipAt(vW);gl_FragColor=vec4(.012,.014,.022,vK);}' }); W.mats.push(W.gloom); } return W.gloom; };
-const bulb = W => { if (!W.bulb) { W.bulb = mat({ vertexShader: 'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: COMMON_F + 'varying vec3 vW;void main(){clipAt(vW);gl_FragColor=vec4(haze(vec3(1.,.93,.74),vW),1.);}' }); W.mats.push(W.bulb); } return W.bulb; };
+const bulb = W => { if (!W.bulb) { W.bulb = mat({ vertexShader: 'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*(viewMatrix*w);}', fragmentShader: COMMON_F + 'varying vec3 vW;void main(){clipAt(vW);gl_FragColor=vec4(haze(vec3(1.,.93,.74),vW),1.);}' }); W.mats.push(W.bulb); } return W.bulb; };
 const flatGeo = (P, I, K) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); if (K) g.setAttribute('aK', new THREE.Float32BufferAttribute(K, 1)); g.setIndex(I); g.computeBoundingSphere(); return g; };
 
 // ---------- tunnel

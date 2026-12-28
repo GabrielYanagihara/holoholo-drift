@@ -115,6 +115,6 @@ export class Flock {
   dispose() { this.fluff.geometry.dispose(); }
 }
 // no light of the sky gets under a car: a soft dark patch, w metres wide and l long
-let G = null; const V = 'uniform vec2 uSize;varying vec2 vQ;varying vec3 vW;void main(){vQ=position.xy*2.;vec4 w=modelMatrix*vec4(vQ.x*(uSize.x*.5+.35),.012,vQ.y*(uSize.y*.5+.35),1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
+let G = null; const V = 'uniform vec2 uSize;varying vec2 vQ;varying vec3 vW;void main(){vQ=position.xy*2.;vec4 w=modelMatrix*vec4(vQ.x*(uSize.x*.5+.35),.012,vQ.y*(uSize.y*.5+.35),1.);vW=w.xyz;gl_Position=projectionMatrix*(viewMatrix*w);}';
 const F = COMMON_F + WETNESS + 'varying vec2 vQ;varying vec3 vW;uniform vec2 uSize;uniform float uK,uGone;void main(){clipAt(vW);vec2 h=uSize*.5+.35,e=(1.-abs(vQ))*h;float a=smoothstep(0.,.62,e.x)*smoothstep(0.,.70,e.y);gl_FragColor=vec4(.015,.018,.03,a*uK*(1.-uGone)*(1.-.45*wetness(vW.xz)));}';
 export function under(w, l, k = .78, gone = { value: 0 }) { const m = new THREE.Mesh(G ||= new THREE.PlaneGeometry(1, 1), mat({ vertexShader: V, fragmentShader: F, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: { uSize: { value: new THREE.Vector2(w, l) }, uK: { value: k }, uGone: gone } })); m.renderOrder = 19; m.frustumCulled = false; return m; }

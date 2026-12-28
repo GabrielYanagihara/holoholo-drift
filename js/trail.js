@@ -5,7 +5,7 @@ import { stage } from './stage.js';
 export const LIME = new THREE.Color('#7dff5c'), AMBER = new THREE.Color('#ffb04a');
 const LEN = 110, V = THREE.Vector3;
 const add = (vertexShader, fragmentShader, uniforms, more = {}) => mat({ vertexShader, fragmentShader, uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, ...more });
-const RIB_V = 'attribute vec4 aE;varying vec4 vE;varying vec3 vW;void main(){vE=aE;vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}';
+const RIB_V = 'attribute vec4 aE;varying vec4 vE;varying vec3 vW;void main(){vE=aE;vW=position;gl_Position=projectionMatrix*(viewMatrix*vec4(position,1.));}';
 // across the ribbon: a wide, nearly solid core with soft edges, as if drawn with a marker of light
 // (laid over the road like paint where it is solid, added to it where it only glows)
 export const LAY = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation };
@@ -28,7 +28,7 @@ class Ribbon {
   shift(d) { for (const q of this.p) q.p.add(d); }
 }
 // ---------- the lights on one board
-const WHEEL_V = 'varying vec3 vN,vW,vP;void main(){vP=position;vN=mat3(modelMatrix)*normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
+const WHEEL_V = 'varying vec3 vN,vW,vP;void main(){vP=position;vN=mat3(modelMatrix)*normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*(viewMatrix*w);}';
 const WHEEL_F = COMMON_F + 'varying vec3 vN,vW,vP;uniform vec3 uCol;uniform float uHot,uShow;void main(){if(there(1.-uShow)<.5)discard;vec3 n=normalize(vN),v=normalize(cameraPosition-vW);float f=abs(dot(n,v)),r=length(vP.yz)/.0352,side=smoothstep(.75,.95,abs(n.x)+0.);vec3 c=mix(vec3(.30,.55,.10),vec3(.66,.98,.24),smoothstep(.15,.9,f));if(uCol.r>.6)c=mix(uCol*.6,uCol,f);c*=.92+.16*step(.5,fract(atan(vP.y,vP.z)*1.2732+.1));c=mix(c,vec3(.90,1.,.55),uHot*.55);gl_FragColor=vec4(c,1.);}';
 const HALO_V = 'varying vec2 vQ;uniform float uSize;void main(){vQ=position.xy*2.;vec4 c=viewMatrix*vec4(modelMatrix[3].xyz,1.);c.xyz*=1.-.12/max(length(c.xyz),.5);c.xy+=position.xy*uSize;gl_Position=projectionMatrix*c;}';
 const HALO_F = 'precision highp float;varying vec2 vQ;uniform vec3 uCol;uniform float uHot,uShow;void main(){float r=length(vQ);if(r>1.)discard;gl_FragColor=vec4(uCol*uShow*(pow(1.-r,2.4)*(.27+.22*uHot)),1.);}';
@@ -73,7 +73,7 @@ export class Sparks {
   dispose() { this.g.dispose(); this.m.material.dispose(); }
 }
 // ---------- where she lands: a ring that races outward over the road
-const RING_V = 'attribute vec2 aQ;varying vec2 vQ;varying vec3 vW;void main(){vQ=aQ;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
+const RING_V = 'attribute vec2 aQ;varying vec2 vQ;varying vec3 vW;void main(){vQ=aQ;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*(viewMatrix*w);}';
 const RING_F = COMMON_F + 'varying vec2 vQ;varying vec3 vW;uniform float uT,uK;void main(){float r=length(vQ)*2.,a=atan(vQ.y,vQ.x),R=1.-pow(1.-uT,2.6),w=.05+.10*uT,e=abs(r-R*.92)/w,k=1.-uT;float ring=smoothstep(1.,.0,e),st=smoothstep(.55,.9,vn(vec2(a*14.,3.)))*smoothstep(R,.05,r)*smoothstep(0.,.1,r);vec3 c=vec3(.45,1.,.42)*ring*1.1+vec3(.9,1.,.8)*smoothstep(.35,.0,e)+vec3(.30,.95,.55)*st*.8*k+vec3(.35,.9,.4)*exp(-r*5.)*k*.5;gl_FragColor=vec4(c*k*uK*step(r,1.),1.);}';
 export class Shock {
   constructor() { this.u = { uT: { value: 1 }, uK: { value: 1 } }; const g = new THREE.PlaneGeometry(1, 1, 16, 26); g.setAttribute('aQ', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); this.grid = Float32Array.from(g.attributes.position.array); this.m = new THREE.Mesh(g, add(RING_V, RING_F, this.u, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })); this.m.visible = false; this.m.frustumCulled = false; this.m.renderOrder = 56; this.t = 1; }

@@ -1,30 +1,31 @@
-// Water on the road: the stretches of every place that lie under a mirror, and where their water comes from.
+// Water on the road: the stretches of every place that lie under puddles, and where their water comes from.
 // Most of the road is dry. Two or three times a ride it is not, and there it shines as a road after rain does.
 import { THREE, U, at, sst, max, min, floor, sin, cos, PI, rng } from './common.js';
 import { Kit, M } from './kit.js';
 import { stone } from './roadside.js';
-// a, b: from and to, metres. from: what makes it wet. side: where that stands, -1 left, 1 right. k: how wet (.6 pools, .7 nearly all of it)
+// a, b: from and to, metres. from: what makes it wet. side: where that stands, -1 left, 1 right. k: how wet (.45 puddles, .52 half of the road, .66 nearly all of it)
+// the first one lies within ten seconds of the start, then three more on the way down
 const WHERE = {
-  sandys: [{ a: 640, b: 735, from: 'spray', side: 1 }, { a: 1550, b: 1640, from: 'shower', side: 1 }, { a: 2850, b: 2945, from: 'spring', side: -1 }],
-  northshore: [{ a: 215, b: 310, from: 'shower', side: 1 }, { a: 1465, b: 1575, from: 'rain', side: 1 }, { a: 2060, b: 2160, from: 'spray', side: 1 }],
-  mililani: [{ a: 235, b: 325, from: 'sprinkler', side: 1 }, { a: 1190, b: 1290, from: 'spring', side: -1 }, { a: 2480, b: 2580, from: 'hydrant', side: 1 }],
-  schofield: [{ a: 190, b: 285, from: 'sprinkler', side: -1 }, { a: 1480, b: 1580, from: 'rain', side: 1 }, { a: 2185, b: 2285, from: 'spring', side: 1 }],
-  pearl: [{ a: 290, b: 380, from: 'hose', side: -1 }, { a: 1330, b: 1425, from: 'hydrant', side: 1 }, { a: 2190, b: 2320, from: 'rain', side: 1 }],
-  haleakala: [{ a: 960, b: 1070, from: 'rain', side: 1 }, { a: 2205, b: 2320, from: 'spring', side: -1 }],
+  sandys: [{ a: 80, b: 165, from: 'spray', side: 1 }, { a: 640, b: 730, from: 'spray', side: 1 }, { a: 1550, b: 1640, from: 'shower', side: 1 }, { a: 2850, b: 2945, from: 'spring', side: -1 }],
+  northshore: [{ a: 80, b: 170, from: 'shower', side: 1 }, { a: 1465, b: 1575, from: 'rain', side: 1 }, { a: 2060, b: 2160, from: 'spray', side: 1 }, { a: 2690, b: 2790, from: 'rain', side: 1 }],
+  mililani: [{ a: 75, b: 165, from: 'sprinkler', side: 1 }, { a: 1190, b: 1290, from: 'spring', side: -1 }, { a: 1900, b: 1985, from: 'hose', side: -1 }, { a: 2480, b: 2580, from: 'hydrant', side: 1 }],
+  schofield: [{ a: 80, b: 175, from: 'sprinkler', side: -1 }, { a: 1480, b: 1580, from: 'rain', side: 1 }, { a: 2185, b: 2285, from: 'spring', side: 1 }, { a: 2900, b: 2990, from: 'rain', side: 1 }],
+  pearl: [{ a: 80, b: 165, from: 'hose', side: -1 }, { a: 1330, b: 1425, from: 'hydrant', side: 1 }, { a: 2190, b: 2320, from: 'rain', side: 1 }, { a: 2900, b: 2990, from: 'sprinkler', side: 1 }],
+  haleakala: [{ a: 80, b: 180, from: 'rain', side: 1 }, { a: 960, b: 1070, from: 'rain', side: 1 }, { a: 2205, b: 2320, from: 'spring', side: -1 }, { a: 2700, b: 2800, from: 'rain', side: 1 }],
 };
-const SOFT = 9, WIDE = 15, SPLIT = 45, MOST = 6;
+const WET = .52, SOFT = 9, WIDE = 15, SPLIT = 45, MOST = 6;
 const none = [], ends = new Map();
-// the wet stretches that touch metres s0 to s1. on the road without an end there is one in every kilometre
+// the wet stretches that touch metres s0 to s1. on the road without an end there is one at the start and one in every 800 metres
 export function pools(C, path, s0, s1) {
   const L = WHERE[C.id]; if (!L) return none; if (!path.endless) return L.filter(p => p.b > s0 && p.a < s1);
-  const out = []; for (let i = max(0, floor((s0 - 900) / 1000)); i * 1000 < s1; i++) { const id = path.seed + ':' + i; let p = ends.get(id); if (!p) { const r = rng(path.seed + i * 7919), q = L[(i + (path.seed % L.length)) % L.length], a = i * 1000 + 260 + r() * 420; p = { ...q, a, b: a + 85 + r() * 35 }; if (ends.size > 60) ends.clear(); ends.set(id, p); } if (p.b > s0 && p.a < s1) out.push(p); } return out;
+  const out = []; for (let i = max(0, floor((s0 - 900) / 800)); i * 800 < s1; i++) { const id = path.seed + ':' + i; let p = ends.get(id); if (!p) { const r = rng(path.seed + i * 7919), q = L[(i + (path.seed % L.length)) % L.length], a = i ? i * 800 + 140 + r() * 380 : 78 + r() * 14; p = { ...q, a, b: a + 85 + r() * 35 }; if (ends.size > 60) ends.clear(); ends.set(id, p); } if (p.b > s0 && p.a < s1) out.push(p); } return out;
 }
 // how wet the road is at metre s: the same slopes the picture has
-export function level(C, path, s) { let k = C.wet; for (const p of pools(C, path, s - WIDE, s + WIDE)) { const d = max(0, p.a - s, s - p.b); k = max(k, C.wet + ((p.k || .665) - C.wet) * sst(WIDE, WIDE - SOFT, d)); } return k; }
+export function level(C, path, s) { let k = C.wet; for (const p of pools(C, path, s - WIDE, s + WIDE)) { const d = max(0, p.a - s, s - p.b); k = max(k, C.wet + ((p.k || WET) - C.wet) * sst(WIDE, WIDE - SOFT, d)); } return k; }
 // tells the graphics chip about the nearest ones
 const o = {};
 export function aim(C, path, s) {
-  let n = 0; for (const p of pools(C, path, s - 50, s + 420)) { const m = Math.ceil((p.b - p.a) / SPLIT); for (let i = 0; i < m && n < MOST; i++) { path.at(p.a + (p.b - p.a) * i / m, o); const v = U.uPool.value[n]; v.x = o.x; v.y = o.z; path.at(p.a + (p.b - p.a) * (i + 1) / m, o); v.z = o.x; v.w = o.z; U.uPoolK.value[n++].set(p.k || .665, WIDE); } }
+  let n = 0; for (const p of pools(C, path, s - 50, s + 420)) { const m = Math.ceil((p.b - p.a) / SPLIT); for (let i = 0; i < m && n < MOST; i++) { path.at(p.a + (p.b - p.a) * i / m, o); const v = U.uPool.value[n]; v.x = o.x; v.y = o.z; path.at(p.a + (p.b - p.a) * (i + 1) / m, o); v.z = o.x; v.w = o.z; U.uPoolK.value[n++].set(p.k || WET, WIDE); } }
   while (n < MOST) U.uPoolK.value[n++].set(0, WIDE);
 }
 // where in a stretch its water comes out: metres along, metres to the side, metres up

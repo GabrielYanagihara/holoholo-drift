@@ -105,7 +105,7 @@ const SEA_V = 'attribute vec4 aSea;attribute vec2 aDir;uniform float uTime;varyi
 void main(){vec3 w=(modelMatrix*vec4(position,1.)).xyz;float c=aSea.x,b=aSea.z;vec3 q=wave(max(c,0.),aSea.y,b);q.xy*=smoothstep(-.5,1.5,c);q.x=max(q.x,-.045*max(c,0.));q*=1.-aSea.w;
  // a long swell under it all
  float far=smoothstep(4.,40.,c);vQ=aSea.w;w.y+=q.x+far*(1.-.8*aSea.w)*(.16*sin(c*.11+uTime*.9+aSea.y*.05)+.10*sin(aSea.y*.13-uTime*.7+c*.07));w.xz-=aDir*q.y;w.y-=q.y*q.y*.10;
- vW=w;vS=vec4(c,aSea.y,b,q.z);vH=q.x;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+ vW=w;vS=vec4(c,aSea.y,b,q.z);vH=q.x;gl_Position=projectionMatrix*(viewMatrix*vec4(w,1.));}`;
 const SEA_F = COMMON_F + WAVES + /* glsl */`
 varying vec3 vW;varying vec4 vS;varying float vH,vQ;uniform sampler2D uSkyT,uNoise;uniform vec3 uCol[5];uniform vec2 uFade;
 float n1(vec2 p){return texture2D(uNoise,p*.0625).b;}float f1(vec2 p){return texture2D(uNoise,p*.0625).r;}
@@ -147,7 +147,7 @@ void main(){vec3 w=(modelMatrix*vec4(aAt.xyz,1.)).xyz,to=cameraPosition-w;float 
  else if(kind<1.5){float cc=uW.x*fract(.5-uTime/T-bow(l));vec4 q=crest(cc,l);a=(q.w-cc)*T/uW.x-fract(sd*7.)*.5;float H=tall(l,q.z);A=step(0.,a)*smoothstep(1.25,.3,a)*.8;w+=n*(cc+aV.z*.9*H+a*1.2)+vec3(0.,H*(.55+.55*fract(sd*13.))+aV.y*a-2.6*a*a,0.)+t*aV.x*a;size*=(.5+1.3*a)*uW.z*.75;}
  else{float P=9.,p=uTime/P+.13,k=floor(p),on=.45+.55*hw(vec2(mod(k,83.),7.));a=(p-k)*P-sd*1.5;float life=2.*aV.y*on/9.8*.98;A=step(0.,a)*smoothstep(life,life*.45,a)*.95;vec3 V=t*aV.x+vec3(0.,aV.y*on,0.)+n*aV.z;w+=V*a-vec3(0.,4.9*a*a,0.);size*=.5+1.0*a;}
  float d=length(to);A*=smoothstep(330.,200.,d);vA=A;vR=sd*43.;vQ=position.xy*2.;if(A<.004){gl_Position=vec4(2.,2.,2.,1.);return;}
- vec3 f=normalize(cameraPosition-w),r=normalize(cross(vec3(0.,1.,0.),f)),u=cross(f,r);w+=(r*position.x+u*position.y)*size*2.;vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+ vec3 f=normalize(cameraPosition-w),r=normalize(cross(vec3(0.,1.,0.),f)),u=cross(f,r);w+=(r*position.x+u*position.y)*size*2.;vW=w;gl_Position=projectionMatrix*(viewMatrix*vec4(w,1.));}`;
 const SPRAY_F = COMMON_F + /* glsl */`varying vec2 vQ;varying float vA,vR;varying vec3 vW;uniform sampler2D uNoise;uniform vec3 uCol[5];
 void main(){clipAt(vW);float r=length(vQ),n=texture2D(uNoise,(vQ*1.9+vR*3.7)*.0625).r,m=texture2D(uNoise,(vQ*5.+vR*1.3)*.0625).b;float k=1.-r-(n-.5)*1.5-(m-.5)*.35-(1.-vA)*.55;float a=smoothstep(.02,.26,k)*min(1.,vA*1.6);if(a<.01)discard;
  vec3 c=mix(vec3(.74,.87,.96),uCol[4],smoothstep(-.35,.45,vQ.y+.6*(n-.5)+.2));gl_FragColor=vec4(haze(c,vW),a*.92);}`;

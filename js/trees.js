@@ -93,7 +93,7 @@ void main(){vec3 w=(modelMatrix*vec4(aAt.xyz,1.)).xyz;
 #ifndef CAST
  vS=dapple(w+uSun*(.35+.25*sz)+aOut.xyz*.15);
 #endif
- gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+ gl_Position=projectionMatrix*(viewMatrix*vec4(w,1.));}`;
 // a frond is a strip that starts somewhere, climbs at an angle and bends over in an arc. x of the strip runs across (-1, 0, 1), y along it (0 to 1)
 const FROND_V = PALETTE + /* glsl */`
 attribute vec4 aAt,aDir,aLook,aHow;attribute vec3 aPal;uniform float uTime,uThin;uniform vec3 uEye;varying vec2 vUv;varying vec3 vW,vN,vR,vU;varying vec4 vL;varying float vS;
@@ -118,7 +118,7 @@ void main(){vec3 w=(modelMatrix*vec4(aAt.xyz,1.)).xyz;float d=length(uEye-w),L=a
 #ifndef CAST
  vS=dapple(w+uSun*.16+M*.05);
 #endif
- gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+ gl_Position=projectionMatrix*(viewMatrix*vec4(w,1.));}`;
 const VHEAD = 'uniform vec3 uSun;';
 const LEAF_F = COMMON_F + LIT + CLOUDY + /* glsl */`
 varying vec2 vUv;varying vec3 vW,vN,vR,vU;varying vec4 vL;varying float vS;uniform sampler2D uSheet,uKindT;uniform float uCut,uClear;varying vec3 vL0,vL1,vL2,vB0,vB1,vBk;varying float vSh;

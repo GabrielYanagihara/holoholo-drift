@@ -25,7 +25,7 @@ void main(){float t=position.y,rnd=aAt.w,c=cos(rnd*6.283),s=sin(rnd*6.283),H=aHo
  float sh=uSunK.x>.5?dapple(w+vec3(0.,.04,0.)):1.,ao=mix(.30,1.,smoothstep(-.1,.7,t));vec3 x=a*(uKey*max(dot(n,uSun)*.85+.15,0.)*sh*mix(.35,1.,ao)+dome(n)*ao);
  x+=a*vec3(1.3,1.15,.4)*uKey*sh*t*(pow(max(dot(-v,uSun),0.),3.)*.7+.14*max(-dot(fn,uSun),0.));x+=uKey*spark(n,v,.5)*sh*.10*t;
  vec3 e=w-cameraPosition;float D=length(e),k=pow(D*uHazeK*(1.+uFar.y*smoothstep(2.,-36.,e.y)),uFar.x);vC=mix(film(x),mix(uHaze,uLight,uFar.z*pow(max(dot(e/max(D,.01),uSun),0.),6.)),(1.-exp(-k))*.92);
- gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+ gl_Position=projectionMatrix*(viewMatrix*vec4(w,1.));}`;
 export const grassMat = (C, lite) => { const L = h => { const c = hex(h); return new THREE.Color(c.r ** 2.2, c.g ** 2.2, c.b ** 2.2); }; return mat({ vertexShader: V, fragmentShader: 'precision mediump float;varying vec3 vC;void main(){gl_FragColor=vec4(vC,1.);}', uniforms: { uG: { value: (C.lush?.grass || C.ground.grass).map(L) }, uThick: { value: lite ? 1.9 : 1 }, uGold: { value: C.lush?.gold || 0 } } }); };
 // how much grows on a hundred metres. lush: n: how thick (1 as usual, 0 none at all), tall: how much of it is high, dry: how many dry blades in the high patches, gold: how many blades are straw from foot to tip (0 to 1), h: 1, higher or lower,
 // grass: four colours of its own (otherwise those of the ground), when: (s, u, path) => whether anything may grow there

@@ -28,7 +28,7 @@ import * as keys from './controls.js';
 const $ = id => document.getElementById(id), kept = {}, store = { get(k) { try { return kept[k] ?? JSON.parse(localStorage.getItem('holo-' + k)) ?? null; } catch (e) { return kept[k] ?? null; } }, set(k, v) { kept[k] = v; try { localStorage.setItem('holo-' + k, JSON.stringify(v)); } catch (e) { } } };
 const coarse = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, lite = coarse, FAR = lite ? 300 : 430;
 const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance', stencil: false }); R.outputColorSpace = THREE.LinearSRGBColorSpace; R.info.autoReset = false;
-const C = new THREE.PerspectiveCamera(62, 1, .12, 1500), MC = new THREE.PerspectiveCamera(); MC.matrixAutoUpdate = false; MC.matrixWorldAutoUpdate = false;
+const C = new THREE.PerspectiveCamera(62, 1, .2, 1500), MC = new THREE.PerspectiveCamera(); MC.matrixAutoUpdate = false; MC.matrixWorldAutoUpdate = false;
 const scene = new THREE.Scene(), sky = skyMesh(); scene.add(sky); scene.matrixWorldAutoUpdate = true;
 const mirror = { value: null }, res = { value: new THREE.Vector2(1, 1) };
 let scale = 1, main, mir, phone = null;   // phone: thumbs, tilting and how fine the picture is, on phones and tablets only
@@ -222,6 +222,6 @@ net = new Friends({ scene, snd, store, path: () => path, game: () => game, world
 $('mates').onclick = () => { if (busy) return; snd.wake(); if (phone && !phone.first(() => $('mates').onclick())) return; snd.play('tick'); net.host(); };
 const invited = () => { const c = location.hash.match(/^#join=([A-Z0-9]+)$/)?.[1]; if (c && isCode(c) && net.room?.code !== c) { if (busy) return setTimeout(invited, 300); if (mode !== 'title') title(); if (shop) { shop = null; dress('title'); } net.join(c); phone?.meet(); } }; addEventListener('hashchange', invited); addEventListener('pagehide', () => net.room?.close());
 window.sora = { get net() { return net; },  tick, pick, enter, leave, get shop() { return shop; }, get who() { return who; }, get crew() { return crew; }, get ren() { return foe; }, scene, THREE, draw, sane, dice, LOOKS, wearing, setMode, get play() { return play; }, get world() { return world; }, get things() { return things; }, get wild() { return wild; }, get veil() { return veil; },  get game() { return game; }, get mode() { return mode; }, get girl() { return me; }, C, R, start, title, load: i => load(COURSES[i]).then(title), get path() { return path; }, specks, get wet() { return fx.wet; }, fx };
-Object.assign(window.sora, { lens, U, get phone() { return phone; } });
+Object.assign(window.sora, { get replay() { return replay; }, lens, U, get phone() { return phone; } });
 (async () => { try { document.fonts?.load?.('40px "Dela Gothic One"').catch(() => { }); await load(course, true); title(); $('load').classList.add('off'); requestAnimationFrame(loop); invited(); setTimeout(() => snd.load(), 400); } catch (e) { clearTimeout(slowT); console.error(e); tell(/picture|fetch|network|load|\b\d{3}$/i.test(e.message) ? 'A file could not be loaded. Check the connection and reload the page.' : 'This browser could not start the game. It needs WebGL 2.', 0); } })();
 setInterval(() => { if (!busy) $("load").classList.add("off"); }, 200);

@@ -1,7 +1,7 @@
 // Wires and cables: thin bands that always turn their flat side to the eye and never get thinner than a hair on the screen.
 import { THREE, U, COMMON_F, mat, max, sqrt } from './common.js';
 import { LIT, castMat } from './light.js';
-const V = (thin, eye) => `attribute vec3 aTo;attribute vec2 aW;uniform float uDot;uniform vec3 uSun;varying vec3 vW;varying float vA,vX;void main(){vec4 w=modelMatrix*vec4(position,1.);vec3 t=normalize(mat3(modelMatrix)*aTo),e=${eye};float d=length(w.xyz-cameraPosition),r=aW.x,h=${thin};vA=min(1.,r/h);vX=aW.y;w.xyz+=normalize(cross(t,e))*aW.y*h;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const V = (thin, eye) => `attribute vec3 aTo;attribute vec2 aW;uniform float uDot;uniform vec3 uSun;varying vec3 vW;varying float vA,vX;void main(){vec4 w=modelMatrix*vec4(position,1.);vec3 t=normalize(mat3(modelMatrix)*aTo),e=${eye};float d=length(w.xyz-cameraPosition),r=aW.x,h=${thin};vA=min(1.,r/h);vX=aW.y;w.xyz+=normalize(cross(t,e))*aW.y*h;vW=w.xyz;gl_Position=projectionMatrix*(viewMatrix*w);}`;
 export const wireMat = () => ({
   seen: mat({ transparent: true, depthWrite: false, vertexShader: V('max(r,uDot*.75*d)', 'normalize(cameraPosition-w.xyz)'), fragmentShader: COMMON_F + LIT + 'varying vec3 vW;varying float vA,vX;void main(){clipAt(vW);vec3 c=film(vec3(.014,.015,.018)*(uAmb*2.+uKey*.5*smoothstep(1.,.2,abs(vX-.4))));gl_FragColor=vec4(haze(c,vW),min(1.,vA*1.25));}' }),
   cast: castMat(V('max(r,.012)', 'uSun'), undefined, { uniforms: { uSun: U.uSun, uDot: { value: 0 } } }),
