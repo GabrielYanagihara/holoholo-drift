@@ -32,12 +32,11 @@ attribute vec3 aE;attribute float aH;
 attribute float aO,aU;attribute vec3 aHo,aHon,aHf,aHfn;uniform vec4 uHand;uniform float uOver,uHold,uBrim;   // aHo, aHf: where the fingers go when the hand is spread, and when it closes. uHand: how much of both, left and right
    // uBrim: how far below the hip the hem of loose shorts hangs
 #endif
-#ifdef PAL
-#ifdef NET
-precision highp sampler2D;attribute vec4 aC,aCw;attribute float aS;uniform sampler2D uFab;   // the net this cloth hangs on. aS: 1 just beyond its edge, where only what has the colour of the cloth is drawn
-#else
-attribute float aS;attribute vec3 aHf,aHfn;uniform vec4 uHand;   // aS: how far the lining of loose cloth is drawn in. aHf: where the fingers go when the hand closes
+#ifdef TONED
+attribute vec3 aT;   // what makes the colours of head and body meet at the neck
 #endif
+#ifdef HEADED
+uniform vec3 uCap3;   // how large the head is under a hat: hair and shades are pressed into that
 #endif
 #ifdef FACE
 attribute vec3 aE;
@@ -56,10 +55,16 @@ void main(){mat4 m=uB[int(aI.x)]*aW.x+uB[int(aI.y)]*aW.y+uB[int(aI.z)]*aW.z+uB[i
  vE=aE;
 #endif
 #ifdef SKIN
- q-=normal*min(aU,1.)*mix(.009,.022,uLie);vec2 hk=position.x<0.?uHand.xy:uHand.zw;q+=aHo*hk.x+aHf*hk.y;
+
+#ifdef TONED
+ q-=normal*min(aU,1.)*mix(.020,.026,uLie);
+#else
+ q-=normal*min(aU,1.)*mix(.009,.022,uLie);
 #endif
-#if defined(PAL)&&!defined(NET)
- float fist=position.x<0.?uHand.y:uHand.w;q+=aHf*fist-normal*.011*aS;vE.x=aS;
+ vec2 hk=position.x<0.?uHand.xy:uHand.zw;q+=aHo*hk.x+aHf*hk.y;
+#endif
+#ifdef HEADED
+ if(uHat>.5){vec3 e=q-uHc;float f=smoothstep(-.045,.0,e.y),l=length(e/uCap3);if(l>1.)q=uHc+e*mix(1.,1./l,f);}
 #endif
 #ifdef LOW
  // shoe and sock keep clear of a long trouser leg
@@ -74,21 +79,13 @@ void main(){mat4 m=uB[int(aI.x)]*aW.x+uB[int(aI.y)]*aW.y+uB[int(aI.z)]*aW.z+uB[i
 #ifdef CLOTH
  q-=normal*uUnder*(1.-2.*step(.5,aE.x));
  // the back of an undershirt is never seen: it stays well inside, or it would come through the shirt when the back bends far
- if(uUnder>.001){q.x-=sign(q.x)*.040*smoothstep(.095,.15,abs(q.x));q.z-=.020*smoothstep(-.03,.01,q.z)+.045*smoothstep(.01,.06,q.z);}
+ if(uUnder>.001){q-=normal*(1.-2.*step(.5,aE.x))*.030*smoothstep(.055,.100,abs(q.x))*smoothstep(uHc.y-.32,uHc.y-.24,q.y);q.x-=sign(q.x)*.040*smoothstep(.095,.15,abs(q.x));q.z-=.020*smoothstep(-.03,.01,q.z)+.045*smoothstep(.01,.06,q.z);}
 #endif
 #ifdef CLOTH
  // in front, where an open shirt shows it, the undershirt lies on the skin and not in it
  if(uUnder>.001)q+=normal*(1.-2.*step(.5,aE.x))*.0075*smoothstep(-.02,-.06,q.z);
 #endif
  vec4 w=m*vec4(q,1.);vN=normalize(mat3(m)*normal);
-#ifdef PAL
-#ifdef NET
- vE.y=aS;
- {vec4 o=vec4(0.);vec3 a=vec3(0.);for(int i=0;i<4;i++){int c=int(aC[i]+.5);o+=aCw[i]*texelFetch(uFab,ivec2(c,0),0);a+=aCw[i]*texelFetch(uFab,ivec2(c,1),0).xyz;}float l=min(dot(a,a),.96),c=sqrt(1.-l);w.xyz+=o.xyz;vN=normalize(vN*c+cross(a,vN)+a*(dot(a,vN)/(1.+c)));}
-#else
- vN=normalize(mat3(m)*(normal+aHfn*fist));
-#endif
-#endif
 #ifdef SKIN
  vN=normalize(mat3(m)*(normal+aHon*hk.x+aHfn*hk.y));
 #endif
@@ -112,9 +109,15 @@ void main(){mat4 m=uB[int(aI.x)]*aW.x+uB[int(aI.y)]*aW.y+uB[int(aI.z)]*aW.z+uB[i
 #endif
  }
 #endif
+ #ifdef TONED
+ vT=aT;
+#endif
  w.xyz=floored(w.xyz);
 #ifdef SKIN
  float sink=uSink*smoothstep(0.,.10,aU)*(1.+1.2*uLie)+(.065-.010*uSkirt)*smoothstep(1.*(1.-uSkirt),1.5,aU);sink=max(sink,step(abs(position.x),.26)*step(uHc.y-.62,position.y)*mix(.010,.037*(1.-smoothstep(uHc.y-.25,uHc.y-.21,position.y)),step(.040,uSink)));vE.x=smoothstep(1.65,1.9,aU);
+#ifdef TONED
+ sink*=1.+1.6*smoothstep(.45,1.,aU);   // the body is whole under its clothes: far from any opening nothing of it may come through a bent knee
+#endif
  // a thigh gives way to the shorts over it
  sink+=uBrim*.060*smoothstep(uHold-uBrim-.015,uHold-uBrim+.045,position.y)*step(abs(position.x),.26)*step(position.y,uHold+.05)*4.;
  // the sides of an undershirt lie closer than the skin there: the skin gives way
@@ -127,7 +130,7 @@ void main(){mat4 m=uB[int(aI.x)]*aW.x+uB[int(aI.y)]*aW.y+uB[int(aI.z)]*aW.z+uB[i
  float sink=uUnder*9.*(1.+uLie)+.012*smoothstep(.4,.9,aE.x);
 #ifdef LEG
  sink+=uPant*.105*smoothstep(.4,.9,aE.x)*step(position.y,.40);   // the far side of a wide hem never lies over the shoe
- sink+=.034*smoothstep(uTuck-.012,uTuck+.030,position.y)+.055*step(4.5,aE.y)-(.034*belt+.046*step(3.5,aE.y)*step(aE.y,4.5)*step(.9,position.y))*(1.-smoothstep(uTuck-.012,uTuck+.030,position.y));
+ sink+=.034*smoothstep(uTuck-.012,uTuck+.030,position.y)+(.055+.055*uSkirt)*step(4.5,aE.y)-(.034*belt+.046*step(3.5,aE.y)*step(aE.y,4.5)*step(.9,position.y))*(1.-smoothstep(uTuck-.012,uTuck+.030,position.y));
 #endif
 #endif
 ${END}`;
@@ -192,7 +195,11 @@ const LOOK_F = LIT + /* glsl */`
 #ifndef GLOW
 #define GLOW 0.
 #endif
-uniform sampler2D uMap,uFold;uniform float uSkirt;uniform vec3 uTint,uSeat;uniform vec4 uTone;
+uniform sampler2D uMap,uFold;
+#ifdef SEATED
+uniform vec2 uSeatY;
+#endif
+uniform float uSkirt;uniform vec3 uTint,uSeat;uniform vec4 uTone;
 uniform float uCap,uPant;uniform vec3 uHc;
 #if KIND==0||KIND==11||KIND==12
 uniform vec3 uHairC;
@@ -250,11 +257,11 @@ void main(){clipAt(vW);float ga=there(uGone);if(ga<.02)discard;vec3 n=normalize(
  sh=sunlit(vW,n,.009);c=flesh(b,n,v,S,sh,mix(.30,1.,vO),.5);
 #elif KIND==20
  // one of the pair: their own picture, lit like everybody else. what is nearly black keeps a little light, or a black shirt would be a hole at night
- vec3 b=texture2D(uMap,vUv).rgb;
-#ifdef NET
- if(vE.y>.01&&(RIM==1?max(b.r,max(b.g,b.b))>.24:b.g>.34*b.r+.06))discard;
+ vec3 b=lin(texture2D(uMap,vUv).rgb)*vT;
+#ifdef SEATED
+ b=mix(b,lin(uSeat)*.62,smoothstep(uSeatY.x,uSeatY.x+.004,vP.y)*step(vP.y,uSeatY.y)*step(abs(vP.x),.27));   // fitted shorts of the same colour under whatever is worn: under a skirt they reach down the thigh
 #endif
- b=lin(b);b=mix(vec3(dot(b,vec3(.3,.55,.15))),b,.86)*1.16+.006;b*=1.-.45*max(vE.x,back);sh=sunlit(vW,n,.009);c=flesh(b,n,v,S,sh,1.-.5*back,.25);
+ b=mix(vec3(dot(b,vec3(.3,.55,.15))),b,.86)*1.16+.006;sh=sunlit(vW,n,.009);c=flesh(b,n,v,S,sh,1.,.25);
 #elif KIND==1
  float trim=floor(vE.x+.5);if(trim==1.||trim==2.){float y=clamp((vUv.y-uBits.x)/(uBits.y-uBits.x),0.,1.),t=vn(vec2(vUv.x*620.+trim*37.,y*2.2+trim*5.))*.65+vn(vec2(vUv.x*1700.,y*3.))*.35;if(t<.30+.55*y)discard;}
  vec3 b=lin(texture2D(uMap,vUv).rgb);float v3=clamp(vUv.y,.003,.997)/3.,crease=clamp(vE.y,0.,1.);vec2 fo=vec2(texture2D(uFold,vec2(vUv.x,v3)).r,texture2D(uFold,vec2(vUv.x,v3+1./3.)).r)*2.-1.;ao=texture2D(uFold,vec2(vUv.x,v3+2./3.)).r;float in_=max(back,smoothstep(.2,.8,vE.z));vec2 th=vUv*uStuff.xy,fw=fwidth(th);

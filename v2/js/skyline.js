@@ -18,6 +18,7 @@ import { stage } from './stage.js';
 import * as snd from './audio.js';
 
 export const TR = 2.2, EDGE = 4.9;                    // from the middle to the middle of each track, and to the outside of the parapet
+const WALK = .135;                                   // how high the walkway between the tracks lies over the deck: the rival's wheels stand on it
 const HIGH = 12.5, SPAN_ = 100 / 3, FLOOR = .98;      // how high the deck stands over the town on average, from pier to pier, how high a platform is
 const TRAIN = 64, CAR = 16, FAST = .75;               // how long a train is, one car of it, and how fast it comes: a part of her own speed
 export const prepare = () => pictures('hikers', '../skyline/riders', '../skyline/train');
@@ -58,6 +59,8 @@ export class SkyEndless extends line(Endless) {
 const pace = (v, g, tuck, rail, up, slide) => (9.81 * g * 3.0 * (up ? .6 : 1) + (up ? 0 : rail ? 1.9 : .3 + 1.7 * tuck) - (up ? .0012 : rail ? .0036 : mix(.0050, .0034, tuck)) * v * v - slide * (1.1 + .14 * v));
 export class SkyBoard extends RailBoard {
   reset(s, u) { this.lane = 1; this.hop = null; this.over = false; super.reset(s, 0); this.u = TR; }
+  // on a rail the free hand rests on the cover of the power rail, half a metre further out and twice as high as the rail
+  pose(shake) { const o = super.pose(shake); if (this.rail) o.hand = [.53, .31 - RAIL + .035]; return o; }
   get strain() { return this.air ? 0 : this.rail ? .08 + .75 * sst(.35, 1, this.tip) : .05 * sst(8, 24, this.v); }
   step(dt, inp) {
     const v0 = this.v, P = this.path, k = P.curve(this.s), need = v0 * v0 * k; let c = this.lane * TR, steer = this.over ? this.rail ? -this.rail : clamp((c - this.u) * 2 - this.vu, -.6, .6) : inp.steer; const h = this.hop;
@@ -77,6 +80,7 @@ class Walker extends Board {
     const P = this.path, p = P.at(this.s, this._p ||= {}), u = P.trail(this.s), d = (P.trail(this.s + 3) - P.trail(this.s - 3)) / 6, k = P.curve(this.s), need = this.v * this.v * k, want = abs(need) > 3 || this.v > 27.5 ? 1 : 0; this.time += dt; this.push = 0; if (want && this.slide < .05) this.side = sign(k) || 1; this.slide = ease(this.slide, want * .8, want ? 6 : 4, dt); if (this.slide < .004) this.slide = 0; this.tuck = ease(this.tuck, !want && inp.tuck ? 1 : 0, 3, dt);
     this.v = max(5, this.v + (pace(this.v, p.g, this.tuck, 0, 0, this.slide * .4) + (inp.boost || 0)) * dt); if (this.time < 3) this.v = max(this.v, min(11, 6 + this.time * 2)); this.s += this.v * dt; this.u = u; this.vu = d * this.v; this.slip = Math.atan2(d, 1); this.lean = ease(this.lean, clamp(need / 12, -.4, .4) * (1 - this.slide), 5, dt); this.landed = max(0, this.landed - dt * 2.6); this.y = 0; return [];
   }
+  pose(shake) { return { ...super.pose(shake), floor: WALK }; }
 }
 
 // ---------- the rules. what lies between the rails she hops or rides round; what fills a whole track (work, a cart, a train that stands) can be seen from afar and means: jump across. the other track is always free there
