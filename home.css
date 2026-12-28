@@ -1,0 +1,76 @@
+/* the first screen, and the look all other screens share: the picture comes first, one thing is yellow, the rest is quiet glass */
+:root{--glass:#0f1c4a8f;--glass2:#0f1c4ab8;--edge:#ffffff26;--r:14px}
+.main{border:0;border-radius:var(--r);box-shadow:0 6px 22px #0a143a59;transition:transform .15s,background .15s,box-shadow .15s}.main:hover{background:#ffd35c;transform:translateY(-1px);box-shadow:0 9px 26px #0a143a66}.main:active{transform:translateY(1px);box-shadow:0 3px 12px #0a143a59}
+.plain,.coffee{border:0;border-radius:var(--r);background:var(--glass2);color:var(--paper);box-shadow:inset 0 0 0 1px var(--edge);font:700 15px/1 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;min-height:46px;padding:0 16px;transition:background .15s}.plain:hover,.coffee:hover{background:#1b2c68e0}.coffee svg{stroke:var(--sun)}
+.sheet .main,#hold .main{font-size:20px;min-height:52px;padding:0 1.5em}.sheet .row,#hold .row{gap:10px}
+#shop .box,#lobby .box,#ctl>div,#how>div{border:0;box-shadow:inset 0 0 0 1px var(--edge),0 18px 60px #060d2a66;background:#111e4df0}#pl li{border:0}#how li{border-radius:12px}
+
+#title{position:fixed;inset:0;transition:opacity .3s;--x:max(24px,4.2vw,env(safe-area-inset-left,0px));--xr:max(24px,4.2vw,env(safe-area-inset-right,0px));--y:calc(max(24px,4.6vh) + var(--safe))}body:not(.title) #title{opacity:0;pointer-events:none;visibility:hidden}
+/* a shade in the colour of ink, only where words stand */
+#title::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0b1740b8,#0b174066 30%,#0b174000 58%),linear-gradient(0deg,#0b174080,#0b174000 45%)}
+#title>*{position:absolute}
+#title header{left:var(--x);top:max(22px,4.2vh,calc(env(safe-area-inset-top,0px) + 8px))}
+#title h1{font:400 clamp(44px,7.4vh,76px)/1 "Dela Gothic One","Hiragino Kaku Gothic StdN",sans-serif;letter-spacing:-.015em;white-space:nowrap;-webkit-text-stroke:0;text-shadow:0 2px 18px #0b174073}
+#title h1{width:max-content}#title header p{margin-top:10px;font-size:15px;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 8px #0b1740b3}
+#tools{right:var(--xr);top:max(22px,4.2vh,calc(env(safe-area-inset-top,0px) + 8px));display:flex;gap:8px}
+#tools button{display:grid;place-items:center;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge);transition:background .15s}#tools button:hover{background:var(--glass2)}#tools svg,#title .row svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#snd .no,#snd.off .yes{display:none}#snd.off .no{display:inline}#tools .steerb{order:-1;width:auto;padding:0 16px;border-radius:99px;font-size:14px;white-space:nowrap}
+#title section{left:var(--x);bottom:var(--y);width:min(640px,50vw)}
+/* two ways to ride */
+#modes{display:inline-flex;gap:4px;padding:4px;border-radius:99px;background:var(--glass2);box-shadow:inset 0 0 0 1px var(--edge)}#modes button{min-height:40px;padding:0 20px;border-radius:99px;font-size:15px;font-weight:800;white-space:nowrap;transition:background .15s,color .15s}#modes button:hover{background:#ffffff1f}#modes button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+/* six roads as one strip of pictures: the chosen one opens, the others wait as slices with their names on end */
+#roads{--h:clamp(168px,25vh,250px);display:flex;gap:8px;height:var(--h);margin:14px 0}#roads button{position:relative;flex:1 1 0;min-width:0;height:100%;overflow:hidden;border-radius:16px;text-align:left;background:var(--p) var(--x,50%) 50%/cover #22386c;box-shadow:0 6px 20px #0a143a59;transition:flex-grow .4s cubic-bezier(.3,.9,.3,1),background-position .4s}
+#roads button:nth-child(1){--x:78%}#roads button:nth-child(2){--x:38%}#roads button:nth-child(3){--x:22%}#roads button:nth-child(4){--x:24%}#roads button:nth-child(5){--x:12%}#roads button:nth-child(6){--x:62%}
+#roads button::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0b1740e0,#0b174052 55%,#0b17401f);transition:background .2s}#roads button::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff40}
+#roads button:not([aria-pressed=true]):hover{flex-grow:1.3}#roads button[aria-pressed=true]{flex-grow:4.6;--x:50%}#roads button[aria-pressed=true]::before{background:linear-gradient(0deg,#0b1740eb,#0b174080 38%,#0b174000 72%)}#roads button[aria-pressed=true]::after{box-shadow:inset 0 0 0 3px var(--sun)}#roads button:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+#roads i{position:absolute;left:50%;bottom:16px;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font:400 16px/1 "Dela Gothic One",sans-serif;white-space:nowrap;text-shadow:0 1px 6px #0b1740}#roads button[aria-pressed=true] i{display:none}
+#roads div{position:absolute;left:18px;right:14px;bottom:16px;display:none}#roads button[aria-pressed=true] div{display:grid;gap:5px;justify-items:start;animation:open .35s .08s backwards}@keyframes open{from{opacity:0;transform:translateY(6px)}}
+#roads b{font:400 clamp(25px,3.7vh,36px)/1.05 "Dela Gothic One",sans-serif;letter-spacing:-.01em;text-wrap:balance}#roads span{font-size:14px;line-height:1.35;font-weight:700;text-wrap:balance}#roads em{font-style:normal;font-size:13px;font-weight:800;color:var(--sun);font-variant-numeric:tabular-nums}
+/* what to do with it: as wide as the pictures */
+#title .row{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;margin:0}#title .row button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:58px;padding:0 10px;border-radius:16px;white-space:nowrap}#ride{font-size:23px}#ride svg{fill:currentColor!important;width:18px!important;height:18px!important}
+/* who made it: a button for coffee, the name below */
+#by{right:var(--xr);bottom:var(--y);display:grid;justify-items:end;gap:8px}#by p{margin:0;font-size:14px;font-weight:700;text-shadow:0 1px 6px #0b1740cc}#by p a{color:inherit;text-decoration:none;display:inline-block;padding:5px 0}#by p a:hover{text-decoration:underline;text-underline-offset:3px}
+#by .kofi{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 13px;border-radius:99px;background:var(--sun);color:var(--ink);font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap;box-shadow:0 5px 18px #0a143a59;transition:background .15s,transform .15s}#by .kofi:hover{background:#ffd35c;transform:translateY(-1px)}#by .kofi svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:1180px) and (min-aspect-ratio:11/10){#title section{width:min(600px,62vw)}#title .row button:not(#ride){font-size:14px;gap:7px}}
+@media (max-width:860px) and (min-aspect-ratio:11/10) and (min-height:481px){#title .row{grid-template-columns:1fr 1fr}#title .row #ride{grid-column:1/3}}
+
+/* a big screen, seen from further away */
+@media (min-width:1700px) and (min-height:900px){#title header p,#by p{font-size:18px}#title section{width:min(860px,46vw)}#modes button{font-size:18px;min-height:48px;padding:0 26px}#roads{gap:11px}#roads i{font-size:21px}#roads b{font-size:42px}#roads span{font-size:18px}#roads em{font-size:16px}#title .row{gap:11px}#title .row button{min-height:68px;font-size:18px}#title .row #ride{font-size:28px}#tools button{width:56px;height:56px}#tools svg{width:26px;height:26px}#by .kofi{font-size:17px;min-height:48px;padding:0 21px 0 17px}}
+
+/* held upright: the picture above, everything to choose below it, in reach of a thumb */
+@media (max-aspect-ratio:11/10){
+#title{--x:max(16px,env(safe-area-inset-left,0px));--xr:max(16px,env(safe-area-inset-right,0px));--y:calc(12px + var(--safe))}
+#title::before{background:linear-gradient(0deg,#0b1740e6,#0b1740a6 30%,#0b174000 56%),linear-gradient(180deg,#0b174073,#0b174000 20%)}
+#title h1{font-size:clamp(22px,7vw,60px);line-height:46px}#title header p{margin-top:2px;font-size:13px}#tools .steerb{padding:0 12px;font-size:13px}
+#title section{right:var(--xr);width:auto;bottom:calc(var(--y) + 50px)}
+#roads{--h:clamp(140px,21vh,260px);gap:5px;margin:10px 0}#roads button{border-radius:12px}#roads button[aria-pressed=true]{flex-grow:4.4}#roads i{font-size:13px;bottom:12px}#roads div{left:12px;right:8px;bottom:12px;gap:3px}#roads b{font-size:clamp(19px,5.6vw,38px)}#roads span{font-size:12px}#roads em{font-size:12px}
+#title .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#title .row #ride{grid-column:1/3;min-height:56px}#title .row button{padding:0 6px;min-height:48px;border-radius:14px}
+#by{left:var(--x);right:var(--xr);display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center}#by p{font-size:13px}#by .kofi{min-height:36px;font-size:13px;padding:0 13px 0 10px}}
+@media (min-width:600px) and (max-aspect-ratio:11/10){#title h1{line-height:1}#roads{gap:8px}#roads i{font-size:17px}#roads span{font-size:15px}}
+@media (max-width:360px){#roads{gap:4px}#roads i{font-size:12px}#roads span{display:none!important}#title .row button:not(#ride){font-size:13px;gap:5px;padding:0 4px;letter-spacing:-.01em}#title .row svg{width:16px;height:16px}#by p{font-size:12px}#by .kofi{font-size:12px}}
+@media (max-aspect-ratio:11/10) and (max-height:600px){#title header p{display:none}#roads{--h:124px;margin:7px 0}#title .row{gap:7px}#title .row button{min-height:44px}#title .row #ride{min-height:48px}}
+/* a phone on its side, or a very low window */
+@media (max-height:480px) and (min-aspect-ratio:11/10){
+#title{--y:calc(12px + var(--safe));--x:max(16px,env(safe-area-inset-left,0px));--xr:max(16px,env(safe-area-inset-right,0px))}#title header,#tools{top:max(12px,env(safe-area-inset-top,0px))}#title h1{font-size:30px}#title header p{display:none}#title section{width:min(480px,64vw)}
+#modes button{min-height:36px;font-size:13px;padding:0 15px}#roads{--h:clamp(84px,38vh,160px);gap:6px;margin:8px 0}#roads button{border-radius:12px}#roads i{font-size:12px;bottom:10px}#roads div{left:12px;bottom:10px;gap:2px}#roads b{font-size:20px}#roads span,#roads em{font-size:12px}#title .row{gap:6px}#title .row button{min-height:46px;border-radius:13px;padding:0 6px}#ride{font-size:18px}#title .row button:not(#ride){font-size:13px;gap:6px}#title .row svg{width:17px;height:17px}#by{gap:4px}#by p{font-size:12px}#by .kofi{min-height:36px;font-size:13px;padding:0 13px 0 10px}}
+@media (max-height:330px) and (min-aspect-ratio:11/10){#title header,#roads span{display:none!important}}
+@media (prefers-reduced-motion:reduce){#roads button,#roads div{transition:none;animation:none!important}}
+
+/* who made this one: small, at the bottom in the middle of every ride. the words let clicks through, the links do not */
+#me-by{position:fixed;left:50%;bottom:calc(10px + var(--safe,0px));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:4px;padding:3px 5px 3px 13px;border-radius:99px;background:#0f1c4a8f;box-shadow:inset 0 0 0 1px #ffffff26;color:#fff;font:700 13px/1 "M PLUS Rounded 1c",system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+body.title #me-by{display:none}#me-by span b{font-weight:800}#me-by>span{margin-right:5px}
+#me-by a{position:relative;display:grid;place-items:center;min-width:32px;height:32px;border-radius:50%;color:inherit;text-decoration:none;pointer-events:auto;transition:background .15s}#me-by a:hover,#me-by a:focus-visible{background:#ffffff30}
+#me-by svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#me-by .dm{padding:0 11px;border-radius:99px;background:var(--sun);color:var(--ink);font-weight:800}#me-by .dm:hover,#me-by .dm:focus-visible{background:#ffd35c}
+#dmtip{position:absolute;right:0;bottom:calc(100% + 11px);width:max-content;max-width:min(250px,80vw);padding:10px 14px;border-radius:13px;background:#fff;color:var(--ink);font-size:14px;line-height:1.35;white-space:normal;box-shadow:0 8px 26px #0a143a73;opacity:0;visibility:hidden;transform:translateY(5px);transition:opacity .15s,transform .15s,visibility .15s}
+#dmtip::after{content:"";position:absolute;right:17px;top:100%;border:7px solid transparent;border-top-color:#fff}#me-by .dm:hover #dmtip,#me-by .dm:focus-visible #dmtip{opacity:1;visibility:visible;transform:none}
+#tip{margin-bottom:46px}
+@media (max-width:620px){#me-by{font-size:11px;padding-left:10px;gap:1px}#me-by a{min-width:30px;height:30px}#me-by svg{width:16px;height:16px}}
+
+/* the last play: a card when a ride is over, and a button for it in the bar */
+#lastplay{display:inline-flex;align-items:center;gap:6px;height:32px;min-height:0;padding:0 12px 0 9px;margin:0 7px 0 -8px;border:0;border-radius:99px;background:#ffffff26;color:#fff;font:800 13px/1 "M PLUS Rounded 1c",system-ui,sans-serif;pointer-events:auto}#lastplay[hidden]{display:none}#lastplay:hover{background:#ffffff40}
+#play{position:fixed;z-index:7;right:max(24px,4vw);bottom:calc(max(76px,11vh) + var(--safe,0px));width:min(330px,calc(100vw - 32px));padding:18px;border-radius:20px;background:#111e4df0;color:#fff;box-shadow:inset 0 0 0 1px #ffffff26,0 18px 60px #060d2a66;transition:opacity .25s,transform .25s}#play.off{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(14px)}
+#play b{display:flex;align-items:center;gap:9px;font:400 20px/1.15 "Dela Gothic One",sans-serif;padding-right:26px}#play b svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--sun);stroke-width:2}#play p{margin:8px 0 12px;font-size:14px;font-weight:700;line-height:1.4}#play .main{width:100%;min-height:50px;font-size:18px}#play div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#play div:has([hidden]){grid-template-columns:1fr}#play #pnote{margin:11px 0 0;font-size:12.5px;opacity:.85}
+#pclose{position:absolute;top:10px;right:10px;width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;background:none;color:#fff;font-size:22px;line-height:1}#pclose:hover{background:#ffffff26}
+@media (max-aspect-ratio:11/10){#play{right:16px;left:16px;width:auto;bottom:auto;top:calc(84px + var(--safe,0px));padding:14px}}
+@media (max-width:620px){#lastplay{font-size:0;gap:0;padding:0 8px;margin:0 3px 0 -6px}}

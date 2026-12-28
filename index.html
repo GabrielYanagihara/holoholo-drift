@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Holoholo Drift</title>
+<meta name="description" content="An anime longboarding game in your browser. Carve and slide down Oʻahu, from Sandy Beach to the North Shore, grind the Koko Head rails, or drop into Haleakalā. Race a rival, ride with friends, or ride until you fall.">
+<meta property="og:type" content="website"><meta property="og:title" content="Holoholo Drift"><meta property="og:description" content="An anime longboarding game in your browser. Carve and slide down Oʻahu, from Sandy Beach to the North Shore, grind the Koko Head rails, or drop into Haleakalā. Race a rival, ride with friends, or ride until you fall."><meta property="og:url" content="https://gabrielyanagihara.github.io/holoholo-drift/"><meta property="og:image" content="https://gabrielyanagihara.github.io/holoholo-drift/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A local girl carving a longboard down a coast road on Oʻahu"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1467cf"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="friends.css">
+<link rel="stylesheet" href="phone.css" media="(pointer:coarse)">
+<link rel="stylesheet" href="home.css">
+</head>
+<body class="title">
+<canvas id="c"></canvas>
+<div id="el" class="rim"></div><div id="er" class="rim"></div>
+
+<div id="clock" class="hud"><b id="time">0:00.0</b><span id="gap"></span></div>
+<svg id="map" class="hud" viewBox="0 0 120 188" aria-hidden="true"><polyline class="o"/><polyline class="i"/><circle id="mf" r="4.5"/><circle id="mr" r="9"/><circle id="mr2" r="9" style="display:none"/><circle id="me" r="5"/></svg>
+<div id="run" class="hud"><div><b id="sc">0</b><i id="sm"></i></div><span id="sd">0 m</span><span id="sb"></span></div>
+<div id="speed" class="hud"><b id="kmh">0</b><span>km/h</span></div>
+<div id="points" class="hud"><i id="mult"></i><b id="pts">0</b></div>
+<div id="pop" class="hud off"><b></b><span></span></div>
+<div id="tip" class="hud off"><span data-keys="l r"></span> steer <span data-keys="t"></span> speed up <span data-keys="s"></span> slide in corners <span data-keys="j"></span> jump</div>
+<nav id="me-by" aria-label="Made by"><button id="lastplay" type="button" hidden title="Save last play"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M8 5v14M16 5v14M3.500 9.700H8M3.500 14.300H8M16 9.700h4.500M16 14.300h4.500"/></svg>Save last play</button><span>Made with AI by <b>Gabriel M.Y.</b></span><a href="https://www.instagram.com/gabrielmy" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M16.8 7.200h.01"/></svg></a><a href="https://www.linkedin.com/in/gabrielyanagihara" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.500v6M8 7.500h.01M11.800 16.500v-6M11.800 13c0-3.200 4.400-3.400 4.400 0v3.500"/></svg></a><a href="https://www.gabrielyanagihara.com" target="_blank" rel="noopener" aria-label="Website" title="Website"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></svg></a><a class="dm" href="https://www.instagram.com/gabrielmy" target="_blank" rel="noopener" aria-describedby="dmtip">DM<span id="dmtip" role="tooltip">Message me if there’s anything else you want added to the game!</span></a></nav>
+<button id="pz" class="hud" type="button" aria-label="Pause"></button>
+
+<main id="title">
+  <header><h1>Holoholo Drift</h1><p>Longboard the islands. Stay between the lines.</p></header>
+  <div id="tools"><button class="setkeys" type="button" aria-label="Controls" title="Controls"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M8 14h8"/></svg></button><button id="snd" type="button" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.5 9.500z"/><path class="yes" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.300a8 8 0 0 1 0 11.4"/><path class="no" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
+  <section>
+    <div id="modes" role="group" aria-label="Choose a mode"><button data-m="race" type="button" id="mrace">Race Ren</button><button data-m="endless" type="button">Endless</button></div>
+    <div id="roads" role="group" aria-label="Choose a road"></div>
+    <div class="row"><button id="ride" class="main" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z"/></svg>Ride</button><button id="mates" class="plain" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.500c.6-3.6 3.2-5.5 6.5-5.500s5.9 1.9 6.5 5.500M16 5.300a3.5 3.5 0 0 1 0 6.400M18 14.500c2 .8 3.2 2.5 3.5 5"/></svg>Ride with friends</button><button id="shopb" class="plain" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.500L3 7l2 4 2-1v10.500h10V10l2 1 2-4-5.5-3.500a3.5 3.5 0 0 1-7 0z"/></svg>Skater &amp; board</button></div>
+  </section>
+  <div id="by"><p>Inspired by <a href="https://x.com/SomnathMhnta/status/2136945669365752190" target="_blank" rel="noopener">Sora Drift</a> by <a href="https://x.com/SomnathMhnta" target="_blank" rel="noopener">@SomnathMhnta</a></p></div>
+</main>
+<section id="shop" aria-label="Skater and board"></section>
+<section id="lobby" class="off" aria-label="Ride with friends"></section>
+<div id="tags" aria-hidden="true"></div><p id="net" class="hud"></p>
+
+<div id="crash" class="sheet off"><b id="cw"></b><p id="cy"></p><p id="cs" class="dim"></p><div id="cr" class="sums"><div><b id="rp"></b><span id="rpn"></span></div><div><b id="rd"></b><span>ridden</span></div><div><b id="rt"></b><span id="rtn"></span></div><div><b id="rb"></b><span id="rbn"></span></div></div><div class="row"><button id="retry" class="main" type="button">Ride again</button><button class="menu plain" type="button">Menu</button></div></div>
+<div id="end" class="sheet off"><b id="ew"></b><div class="sums"><div><b id="et"></b><span id="etn"></span></div><div><b id="ep"></b><span id="epn"></span></div><div><b id="en"></b><span id="enn"></span></div></div><div class="row"><button id="again" class="main" type="button">Ride again</button><button class="menu plain" type="button">Menu</button></div></div>
+<div id="play" class="off" role="dialog" aria-label="Save last play"><button id="pclose" type="button" aria-label="Close">×</button><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M8 5v14M16 5v14M3.500 9.700H8M3.500 14.300H8M16 9.700h4.500M16 14.300h4.500"/></svg>Save that last play?</b><p>Save and share your recording to Instagram.</p><button id="pshare" class="main" type="button">Share to Instagram</button><div><button id="psave" class="plain" type="button">Save video</button><button id="paudio" class="plain" type="button">Audio only</button></div><p id="pnote" role="status"></p></div>
+<div id="place" class="sheet off"><b id="ew2"></b><ol id="pl"></ol><p id="pw"></p><div class="row"><button id="p2" class="main" type="button">Race again</button><button id="p3" class="plain" type="button">Lobby</button></div></div>
+<div id="hold" class="off"><b>Paused</b><div class="row"><button id="go" class="main" type="button">Keep riding</button><button id="over" class="plain" type="button">Start again</button><button class="setkeys plain" type="button">Controls</button><button class="menu plain" type="button">Menu</button></div><p class="keys"><span data-keys="p"></span> pause <span data-keys="a"></span> start again <span data-keys="q"></span> menu <span data-keys="m"></span> sound</p><p class="made">Built on <a href="https://github.com/somnath-07/sora-drift" target="_blank" rel="noopener">Sora Drift</a> by Somnath. Skaters made with MakeHuman and VRoid, some vehicles from Mint (mint.gg), sounds from freesound.org, all released as CC0. 3D drawing by three.js (MIT)</p></div>
+
+<div id="ctl" class="off" role="dialog" aria-modal="true" aria-labelledby="ctlh"><div><h2 id="ctlh">Controls</h2><p>Click a key, then press the one you want instead.</p><ul id="ctlrows"></ul><p id="ctlsay" role="status"></p><div class="foot"><button id="ctldone" class="main" type="button">Done</button><button id="ctlreset" class="plain" type="button">Reset to default</button></div></div></div>
+<p id="say" role="status"></p>
+<div id="load"><p>Holoholo</p><div><i id="bar"></i></div><span id="loadt">Waxing the board</span></div>
+<script type="module">const t=document.getElementById('loadt'),sorry=()=>{let g=null;try{g=document.createElement('canvas').getContext('webgl2')}catch(_){}t.textContent=g?'Part of the game did not arrive. Please load the page again.':'The game could not start. It needs a browser with WebGL 2: try the newest Chrome, Safari, Firefox or Edge.'},w=setTimeout(sorry,25000);import('./js/main.js').then(()=>clearTimeout(w)).catch(e=>{clearTimeout(w);console.error(e);sorry()})</script>
+</body>
+</html>
