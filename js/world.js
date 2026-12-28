@@ -1,4 +1,5 @@
 // The land the road runs through: asphalt under rainwater, grass banks, poles and wires, rails, signs and the finish gate.
+import { dress } from './rain.js';
 import { THREE, at, rng, clamp, sin, abs, max, min, floor, PI } from './common.js';
 import { RHW, START, GATE, SPAN, HEAP } from './path.js';
 import { roadMat, landMat } from './ground.js';
@@ -74,6 +75,7 @@ export class World {
     const F = C.bloom || { n: 0 }; for (let i = 0; i < F.n; i++) { const kind = F.k[r() * F.k.length | 0], s = s0 + r() * CH, side = r() < .55 ? -1 : 1, u = side * (5.0 + r() * r() * 9), n = 5 + r() * 16; for (let j = 0; j < n; j++) put(kind, clamp(s + (r() + r() - 1) * 4, s0, s1), side * max(4.9, abs(u) + (r() + r() - 1) * 1.7), (kind === 'plume' ? 1.15 : .46) * (.8 + .5 * r())); }
     list.sort((a, b) => a.at[0] - b.at[0]); yield; yield* this.green(G, list, r, B); yield;
     yield* (C.furnish || furnish)(this, B, W, s0, s1, r);
+    yield* dress(this, B, s0, s1, r);   // hydrants, sprinklers and whatever else wets the road
     if (C.extra) yield* C.extra(this, G, B, W, s0, s1, r, z);   // whatever only this place has: sea, tunnels, bridges
     const goal = path.endless ? s0 > 0 && s0 % GATE === 0 ? s0 + 1 : -1e3 : path.finish + 1; if (goal >= s0 && goal < s1) (C.gate || this.gate).call(this, B, goal, '#c8402c'); yield;
     if (B.count) { const bg = yield* B.made(90000); G.add(new THREE.Mesh(bg, this.kit), caster(bg, this.plain)); } yield;

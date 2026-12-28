@@ -21,6 +21,7 @@ export const U = {
   uHaze: { value: hex('#8fd0ea') }, uHazeK: { value: 1 / 420 },
   uShade: { value: hex('#4a5fa8') }, uLight: { value: hex('#fff1dc') },
   uSkyT: { value: null },   // the painted sky of this road, for whatever mirrors it
+  uPool: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPoolK: { value: Array.from({ length: 6 }, () => new THREE.Vector2()) },
   uWet: { value: .6 }, uWind: { value: 0 },
   uLampAt: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -1e4, 0, 0)) }, uLampN: { value: 0 },   // street lamps at night (night.js), the one that throws the shadows first
   uSnow: { value: 0 }, uAurora: { value: 0 },
@@ -42,8 +43,11 @@ float fbm3(vec3 p){float a=.5,r=0.;for(int i=0;i<5;i++){r+=a*vn3(p);p=p*2.03+vec
 `;
 // where the road still stands under water after the rain. shadows and spray ask the same question, so it goes by place in the world
 export const WETNESS = /* glsl */`
-uniform float uWet;
-float wetness(vec2 p){float n=fbm(p*.05+3.7)*.78+fbm(p*.55)*.22;return smoothstep(0.,.035,n-(1.-uWet));}
+uniform float uWet;uniform vec4 uPool[6];uniform vec2 uPoolK[6];
+// how wet it is here: the same everywhere, but for the stretches that lie under water (rain.js). xy to zw: along the road. x of K: how wet, y: how wide
+float wetHere(vec2 p){float k=uWet;for(int i=0;i<6;i++){float K=uPoolK[i].x;if(K<=uWet)continue;vec2 a=uPool[i].xy,b=uPool[i].zw-a,q=p-a;float d=length(q-b*clamp(dot(q,b)/max(dot(b,b),1e-3),0.,1.));k=max(k,mix(uWet,K,smoothstep(uPoolK[i].y,uPoolK[i].y-9.,d)));}return k;}
+float wetBase(vec2 p){return fbm(p*.05+3.7)*.78+fbm(p*.55)*.22;}
+float wetness(vec2 p){return smoothstep(0.,.035,wetBase(p)-(1.-wetHere(p)));}
 `;
 // ---------- what stands in the sun's way. light.js draws it twice as the sun sees it, close by and far out; until it does, everything lies in the sun
 export const NONE = new THREE.DepthTexture(1, 1); NONE.compareFunction = THREE.LessEqualCompare; NONE.needsUpdate = true;   // an empty one: the graphics card refuses to draw without any

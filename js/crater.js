@@ -1,5 +1,5 @@
 // The summit crater of Haleakalā: its cones and slopes as real land out to the horizon, the packed cinder trail, lava, drifting cloud, nēnē, and rocks as the only thing in the way.
-import { THREE, U, COMMON_F, mat, at, hex, rng, clamp, mix, sst, sin, cos, abs, sign, min, max, floor, hypot, PI } from './common.js';
+import { THREE, U, COMMON_F, WETNESS, mat, at, hex, rng, clamp, mix, sst, sin, cos, abs, sign, min, max, floor, hypot, PI } from './common.js';
 import { Path, Endless, START, GATE, hard } from './path.js';
 import { World } from './world.js';
 import { Game } from './game.js';
@@ -54,9 +54,9 @@ export function rise(s, u, P) {
 }
 // ---------- one paint for all of the ground: trail, slopes, cones
 const V = 'attribute vec2 aR;attribute vec4 aC;attribute float aLow;varying vec2 vR;varying vec4 vC;varying vec3 vW,vN;void main(){vR=aR;vC=aC;vN=normal;vec4 w=modelMatrix*vec4(position,1.);w.y-=aLow*(1.-smoothstep(425.,520.,distance(w.xyz,cameraPosition)));vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
-const F = COMMON_F + LIT + CLOUDY + ROLL + /* glsl */`
-varying vec2 vR;varying vec4 vC;varying vec3 vW,vN;uniform sampler2D uCovT[4],uStone;uniform float uFin,uAway;uniform vec4 uTube;
-void main(){vec3 v=cameraPosition-vW;float dist=length(v);v/=dist;if(uAway>.5&&dist<430.)discard;vec3 N=normalize(vN);if(N.y<0.)N=-N;float u=vR.x,s=vR.y,au=abs(u),near=smoothstep(46.,6.,dist);
+const F = COMMON_F + WETNESS + LIT + CLOUDY + ROLL + /* glsl */`
+varying vec2 vR;varying vec4 vC;varying vec3 vW,vN;uniform sampler2D uCovT[4],uStone,uMir;uniform vec2 uRes;uniform vec4 uRide;uniform float uFin,uAway;uniform vec4 uTube;
+void main(){clipAt(vW);if(uClip.w<9e5&&abs(vR.x)<4.7&&uAway<.5&&distance(vW,cameraPosition)<400.)discard;   /* the trail does not mirror itself */ vec3 v=cameraPosition-vW;float dist=length(v);v/=dist;if(uAway>.5&&dist<430.)discard;vec3 N=normalize(vN);if(N.y<0.)N=-N;float u=vR.x,s=vR.y,au=abs(u),near=smoothstep(46.,6.,dist);
  vec4 na=texture2D(uNoise,vW.xz*.0041),nb=texture2D(uNoise,vW.xz*.021),nc=texture2D(uNoise,vW.xz*.17);
  // cinders: the photograph at two sizes, turned, and only its light and dark: the colour comes from the land
  vec2 p=vW.xz,p2=mat2(.57,.82,-.82,.57)*p;vec3 ca=texture2D(uCovT[2],p/1.7).rgb,cb=texture2D(uCovT[2],p2/5.3+.3).rgb,cc=texture2D(uCovT[2],p2/.62).rgb;float ha=dot(ca,vec3(.33)),hb=dot(cb,vec3(.33)),hc=dot(cc,vec3(.33));
@@ -71,11 +71,14 @@ void main(){vec3 v=cameraPosition-vW;float dist=length(v);v/=dist;if(uAway>.5&&d
  vec3 pk=mix(vC.rgb,vec3(.33,.165,.105),.62)*(.80+.42*nb.r)*mix(vec3(1.),pow(gr,vec3(1.15)),.55*near+.2);pk*=1.+.20*rut;pk=mix(pk,pk*vec3(.80,.74,.78),smoothstep(.5,.7,nc.g)*.5);a=mix(a,pk,tr);
  a*=1.+.30*smoothstep(.45,0.,abs(ed-4.2))*(nc.b-.35);
  float fd=s-uFin;if(fd>0.&&fd<.5&&au<3.7)a=mix(a,vec3(.72,.68,.60),.75*smoothstep(.25,.55,nc.r+.3*gr.r));
+ // after a passing cloud rain stands on the trodden trail, and the cinder round it is dark
+ float n0=wetBase(vW.xz)-(1.-wetHere(vW.xz))+(nb.r-.5)*.02,wtr=uAway>.5?0.:smoothstep(-.002,.026,n0)*smoothstep(4.3,3.6,ed),damp=smoothstep(-.09,-.004,n0)*smoothstep(6.5,4.2,ed);a*=1.-.45*damp;
  float hx=mix(ha,hc,.4);vec3 T=vec3(dFdx(vW)),B=vec3(dFdy(vW));float k=near*mix(1.5,.6,tr);vec2 gd=vec2(dot(texture2D(uCovT[2],(p+vec2(.03,0.))/1.7).rgb,vec3(.33))-ha,dot(texture2D(uCovT[2],(p+vec2(0.,.03))/1.7).rgb,vec3(.33))-ha)*3.2;
  vec3 n=normalize(N-vec3(gd.x,0.,gd.y)*k+vec3(nb.r-.5,0.,nb.g-.5)*.45*(1.-.6*tr)+vec3(cr.x,0.,cr.y)*(sw2-.5)*.35*st);
  float dark=1.;for(int i=0;i<2;i++){vec2 t=i==0?uTube.xy:uTube.zw;float q=min(s-t.x,t.y-s);if(q>0.&&au<8.)dark=min(dark,.62+.38*exp(-q/7.));}
  float sh=dapple(vW+N*.05)*cloudy(vW,dist*.6),ao=mix(1.,.55+.9*ha,near*.7)*mix(1.,.6+.8*hb,lw);vec3 x=lit(a,n,sh,ao)*dark;x+=uKey*spark(n,v,.55)*sh*.10*near;x+=(a*1.4+.03)*roll(vW);
- gl_FragColor=vec4(haze(film(x),vW),1.);}`;
+ vec3 o=film(x);if(wtr>.01){float f=pow(1.-max(dot(v,N),0.),3.3),calm=smoothstep(.5,40.,dist);vec2 rp=vec2(vb(vec2(u*1.6+uTime*.35,s*.55-uTime*.5)),vb(vec2(u*1.3-uTime*.3,s*.42+uTime*.4)))-.5;rp*=.22;vec2 rd=vW.xz-uRide.xy;float rr=length(rd);rp+=sin(rr*15.-uTime*17.)*exp(-rr*1.45)*uRide.z*.75*rd/max(rr,.1);vec3 m=texture2D(uMir,gl_FragCoord.xy/uRes+rp*vec2(.010,.021)*mix(1.6,.35,calm)).rgb;o=mix(o,mix(film(x*.55),m*vec3(.97,.98,1.02),clamp(mix(.26,1.,f),0.,.95)),wtr);}
+ gl_FragColor=vec4(haze(o,vW),1.);}`;
 // a net of ground. pt(r, c, q) fills q: x, y, z as the world has them now, X, Z in lasting metres, u, s, low
 const DX = .6;
 function net(P, rows, n, pt, hgt) {
@@ -91,7 +94,7 @@ function ribbon(P, s0, s1, ds, cols, side, z = 0, up = 0) {
 const ROW = 320, STEP = 12.8, SLICE = 512;
 export class Crater extends World {
   constructor(...a) {
-    super(...a); this.dry = true; const P = this.path, land = this.landMat, own = away => { const m = mat({ vertexShader: V, fragmentShader: F, uniforms: { ...land.uniforms, uFin: this.roadMat.uniforms.uFin, uTube: { value: new THREE.Vector4(-9, -9, -9, -9) }, uAway: { value: away } } }); this.mats.push(m); return m; }; this.earth = own(0);
+    super(...a); this.dry = true; const P = this.path, land = this.landMat, own = away => { const m = mat({ vertexShader: V, fragmentShader: F, uniforms: { ...land.uniforms, uFin: this.roadMat.uniforms.uFin, uMir: this.roadMat.uniforms.uMir, uRes: this.roadMat.uniforms.uRes, uRide: this.roadMat.uniforms.uRide, uTube: { value: new THREE.Vector4(-9, -9, -9, -9) }, uAway: { value: away } } }); this.mats.push(m); return m; }; this.earth = own(0);
     // no moss grows up here
     for (const k of [this.kit, Kit.bold]) k.fragmentShader = k.fragmentShader.replace(/b=mix\(b,lin\(vec3\(\.36,\.45,\.16\)\)[^;]*;/, '').replace('x+=uKey*spark(n,v,rough)*sh*(.4+shine*6.)', 'x+=uKey*spark(n,v,rough)*sh*(id==16?.05:.4+shine*6.)').replace(/b=mix\(b,b\*vec3\(\.7,1\.,\.5\)[^;]*;/, '');
     this.group.traverse(o => { if (o.material === this.roadMat || o.material === land) o.material = this.earth; }); this.far = new Map(); this.mist(); if (!P.endless) { for (let j = -2; -j * ROW > field(P).front - 200; j++) for (let k = -2; k < 2; k++) this.tile(j, k); const g = ribbon(P, 0, P.finish + 60, 6, [-4.2, 0, 4.2], 0, 0, .35), m = own(1); this.group.add(new THREE.Mesh(g, m)); }

@@ -1,4 +1,5 @@
 // What the ride throws up: water from the puddles, smoke, grit, sand and dust from the wheels, petals in the air, marks on the road.
+import { level, pools, taps } from './rain.js';
 import { THREE, COMMON_F, WETNESS, mat, floor, clamp, mix, sst, sin, cos, abs, max, min, hex } from './common.js';
 import { Specks, Marks } from './fx.js';
 import { stage } from './stage.js';
@@ -21,17 +22,17 @@ export function rideFx(o) {
 const { R, C, lite, snd } = o, specks = new Specks(), marks = new Marks(4), group = new THREE.Group(), few = lite ? .45 : 1; group.add(marks.mesh, specks.mesh);
 // where the road is wet: asked of the graphics chip once per road, metre by metre, so that spray flies exactly where the puddles are drawn
 let wetAt = () => 0; const LANES = 19;
-const soaker = w => { const P = new Float32Array(w * LANES * 4), T = new THREE.DataTexture(P, w, LANES, THREE.RGBAFormat, THREE.FloatType), rt = new THREE.WebGLRenderTarget(w, LANES, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), s = new THREE.Scene(), g = new THREE.PlaneGeometry(2, 2), M = mat({ depthTest: false, depthWrite: false, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: COMMON_F + WETNESS + 'uniform highp sampler2D uP;void main(){gl_FragColor=vec4(wetness(texelFetch(uP,ivec2(gl_FragCoord.xy),0).xy));}', uniforms: { uP: { value: T } } }), q = new THREE.Mesh(g, M), o = {}; q.frustumCulled = false; s.add(q);
+const soaker = w => { const P = new Float32Array(w * LANES * 4), T = new THREE.DataTexture(P, w, LANES, THREE.RGBAFormat, THREE.FloatType), rt = new THREE.WebGLRenderTarget(w, LANES, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), s = new THREE.Scene(), g = new THREE.PlaneGeometry(2, 2), M = mat({ depthTest: false, depthWrite: false, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: COMMON_F + WETNESS + 'uniform highp sampler2D uP;void main(){gl_FragColor=vec4(wetBase(texelFetch(uP,ivec2(gl_FragCoord.xy),0).xy));}', uniforms: { uP: { value: T } } }), q = new THREE.Mesh(g, M), o = {}; q.frustumCulled = false; s.add(q);
   return { rt, draw(path, s0) { for (let i = 0; i < w; i++) for (let k = 0; k < LANES; k++) { path.place(s0 + i, (k - 9) * .5, 0, o); P[(k * w + i) * 4] = o.x; P[(k * w + i) * 4 + 1] = o.z; } T.needsUpdate = true; R.setRenderTarget(rt); R.render(s, C); }, drop() { for (const x of [T, rt, g, M]) x.dispose(); } }; };
 const lane = u => clamp(Math.round(u * 2) + 9, 0, LANES - 1);
 function soak(path) {
   const n = Math.ceil(path.finish) + 320, px = new Uint8Array(n * LANES * 4), S = soaker(n); S.draw(path, 0); R.readRenderTargetPixels(S.rt, 0, 0, n, LANES, px); R.setRenderTarget(null); S.drop();
-  const wet = new Uint8Array(n * LANES); for (let i = 0; i < wet.length; i++) wet[i] = px[i * 4]; return (s, u) => wet[lane(u) * n + clamp(Math.round(s), 0, n - 1)] / 255;
+  const wet = new Uint8Array(n * LANES); for (let i = 0; i < wet.length; i++) wet[i] = px[i * 4]; return (s, u) => sst(0, .035, wet[lane(u) * n + clamp(Math.round(s), 0, n - 1)] / 255 - 1 + level(o.course, path, s));
 }
 // on the road without an end the same question is asked a hundred metres at a time, a little ahead of her, and nobody waits for the answer: it is picked up a few pictures later
 function puddles(path) {
   const N = 100, gl = R.getContext(), known = new Map(); let S = null, asked = [];
-  return { at: (s, u) => { s = Math.round(s); const w = known.get(floor(s / N)); return w ? w[lane(u) * N + s - floor(s / N) * N] / 255 : 0; }, clear() { known.clear(); for (const a of asked) { gl.deleteSync(a.sync); gl.deleteBuffer(a.b); } asked = []; }, drop() { this.clear(); S?.drop(); S = null; },
+  return { at: (s, u) => { s = Math.round(s); const w = known.get(floor(s / N)); return w ? sst(0, .035, w[lane(u) * N + s - floor(s / N) * N] / 255 - 1 + level(o.course, path, s)) : 0; }, clear() { known.clear(); for (const a of asked) { gl.deleteSync(a.sync); gl.deleteBuffer(a.b); } asked = []; }, drop() { this.clear(); S?.drop(); S = null; },
     step(s) {
       const i = floor(s / N); if (known.has(i - 2)) known.delete(i - 2);
       if (asked.length) { const a = asked[0], q = gl.clientWaitSync(a.sync, 0, 0); if (q === gl.TIMEOUT_EXPIRED) return; if (q !== gl.WAIT_FAILED) { const px = new Uint8Array(N * LANES * 4), w = new Uint8Array(N * LANES); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, a.b); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); for (let k = 0; k < w.length; k++) w[k] = px[k * 4]; known.set(a.i, w); } gl.deleteSync(a.sync); gl.deleteBuffer(a.b); asked.shift(); return; }
@@ -105,7 +106,30 @@ function dry(dt, b, f, r, s, v, name, l) {
   for (let i = due('fan', D * K.fan * (g * 60 + roll * 22)); i > 0; i--) { const p = at(Math.random() * 4 | 0), e = s > .25 ? out : rnd(1) < 0 ? -1 : 1; fan(K, p, l, f.x * v * (.86 - .14 * s), f.z * v * (.86 - .14 * s), r.x * e * (.5 + s) - f.x * (.9 - 1.1 * s), .16 + .20 * Math.random() + .22 * s, r.z * e * (.5 + s) - f.z * (.9 - 1.1 * s), .10 + .10 * k + s * (.24 + .22 * Math.random()), .24 + .16 * Math.random(), .9); }
 }
 let b_l = NIL, b_q = NIL; const b_y = p => b_q.y + (p.x - b_q.x) * b_l.x + (p.z - b_q.z) * b_l.z;
+// ---------- where the water comes from (rain.js): jets, showers, sprinklers, spray over the wall, rain
+const waters = (() => {
+let turn = 0; const due = {}, every = (k, rate, dt) => { due[k] = (due[k] || 0) + rate * few * dt; const n = floor(due[k]); due[k] -= n; return min(n, 40); };
+const bead = (x, y, z, vx, vy, vz, size, life, floor_) => { const d = specks.take(0, x, y, z); d.vx = vx; d.vy = vy; d.vz = vz; d.g = 9.8; d.drag = .25; d.size = size; d.stretch = .030; d.life = life; d.c = one(DROP); d.a = .95; if (floor_ !== undefined) d.floor = floor_; return d; };
+const veil = (x, y, z, vx, vy, vz, size, life, a) => { const p = specks.take(6, x, y, z); p.vx = vx; p.vy = vy; p.vz = vz; p.g = 1.2; p.drag = 1.1; p.cell = 24 + (Math.random() * 8 | 0); p.size = size; p.grow = 1.8; p.life = life; p.a = a; p.rot = rnd(3); p.c = WHITE; };
+const Q = {}, QA = {};
+function waters(dt) {
+  const { path, course, game } = o, s = game.b.s; turn += dt;
+  for (const p of pools(course, path, s - 12, s + 85)) {
+    for (const t of taps(p)) { const d = t.s - s; if (d < -10 || d > 80) continue; path.place(t.s, t.u, t.h, Q); const h = path.at(t.s, QA).h, e = -p.side, X = cos(h) * e, Z = sin(h) * e, fx = sin(h), fz = -cos(h), y0 = Q.y - t.h, big = 1 + sst(8, 50, d) * 1.1, key = p.from + t.s; let n;
+      if (p.from === 'sprinkler') { const a = 1.15 * sin(turn * 1.5 + t.s); for (n = every(key, 130, dt); n > 0; n--) { const v = 5.2 + 1.6 * Math.random(), b = a + rnd(.10); bead(Q.x, Q.y, Q.z, (X * cos(b) + fx * sin(b)) * v, 3.6 + rnd(.4), (Z * cos(b) + fz * sin(b)) * v, (.010 + .012 * Math.random()) * big, .95, y0 - .1); } }
+      else if (p.from === 'hydrant') { for (n = every(key, 420, dt); n > 0; n--) { const v = 6.2 + 2.2 * Math.random(); bead(Q.x + X * .25, Q.y, Q.z + Z * .25, X * v + rnd(.5), 3.3 + rnd(.7), Z * v + rnd(.5), (.014 + .022 * Math.random()) * big, 1.1, y0 - .1); } for (n = every(key + 'm', 34, dt); n > 0; n--) { const k = Math.random(); veil(Q.x + X * (.4 + 4 * k), Q.y + 2.2 * k * (1.25 - k), Q.z + Z * (.4 + 4 * k), X * 4, 1.5 - 3 * k, Z * 4, .20 + .34 * k, .5, .62); } }
+      else if (p.from === 'hose') { for (n = every(key, 170, dt); n > 0; n--) { const v = 2.6 + .5 * Math.random(); bead(Q.x + X * .15, Q.y + .02, Q.z + Z * .15, X * v + fx * 1.1 + rnd(.15), 1.3 + rnd(.2), Z * v + fz * 1.1 + rnd(.15), (.010 + .011 * Math.random()) * big, .5, y0 - .06); } }
+      else if (p.from === 'shower') { for (n = every(key, 130, dt); n > 0; n--) { const k = Math.random() < .5 ? -.39 : .39; bead(Q.x + fx * k + rnd(.05), Q.y, Q.z + fz * k + rnd(.05), rnd(.5), -1.2, rnd(.5), (.006 + .006 * Math.random()) * big, .7, y0); } for (n = every(key + 'm', 5, dt); n > 0; n--) veil(Q.x + rnd(.3), y0 + .15, Q.z + rnd(.3), X * .5, .4, Z * .5, .16, .8, .28); }
+      else if (p.from === 'spring') { for (n = every(key, 150, dt); n > 0; n--) { const w = rnd(.55), v = .9 + .9 * Math.random(); bead(Q.x + fx * w, Q.y + rnd(.1), Q.z + fz * w, X * v + rnd(.2), -.2 + rnd(.5), Z * v + rnd(.2), (.008 + .012 * Math.random()) * big, .75, y0 - .05); } for (n = every(key + 'm', 9, dt); n > 0; n--) veil(Q.x + fx * rnd(.5) + X * .5, y0 + .25, Q.z + fz * rnd(.5) + Z * .5, X * .7, .5, Z * .7, .20, .9, .36); } }
+    // a set comes in: white water stands up behind the wall and falls on the road
+    if (p.from === 'spray') { for (let k = 0; k < 3; k++) { const at_ = p.a + (p.b - p.a) * (.18 + .32 * k), d = at_ - s, t = (turn * .40 + k * .37) % 1; if (d < 1 || d > 80 || t > .26) continue; path.place(at_, p.side * 8.6, .6, Q); const h = path.at(at_, QA).h, X = -cos(h) * p.side, Z = -sin(h) * p.side, fx = sin(h), fz = -cos(h); for (let n = every('sp' + k, 130, dt); n > 0; n--) { const w = rnd(4.5), up = 5 + 4.5 * Math.random(); veil(Q.x + fx * w, Q.y + Math.random(), Q.z + fz * w, X * (1 + 2.4 * Math.random()), up, Z * (1 + 2.4 * Math.random()), .70 + .95 * Math.random(), 1.2 + .5 * Math.random(), .95); } for (let n = every('sd' + k, 200, dt); n > 0; n--) { const w = rnd(4.5); bead(Q.x + fx * w, Q.y, Q.z + fz * w, X * (2 + 4 * Math.random()), 5 + 5 * Math.random(), Z * (2 + 4 * Math.random()), .014 + .022 * Math.random(), 1.6, Q.y - 1.2); } } }
+    // a shower in the sunshine, as every afternoon on the windward side
+    if (p.from === 'rain') { const in_ = sst(p.a - 45, p.a - 5, s) * sst(p.b + 12, p.b - 20, s); for (let n = every('rn', 420 * in_, dt); n > 0; n--) { path.place(s + 3 + Math.random() * 30, rnd(8), 0, Q); bead(Q.x, Q.y + 3 + Math.random() * 5, Q.z, 1.2, -9, .4, .006 + .006 * Math.random(), .75, Q.y).stretch = .045; } for (let n = every('rr', 60 * in_, dt); n > 0; n--) { const a = s + 2 + Math.random() * 16, u = rnd(3.8); if (wetAt(a, u) < .5) continue; path.place(a, u, .004, Q); ring(Q, lean(a, u, QA), .03 + .03 * Math.random(), 5, .55, .55); } }
+  }
+}
+return waters; })();
 function fly(dt) {
+  waters(dt);
   const { path, world, game, me, course } = o, b = game.b, q = path.place(b.s, b.u, 0, Q), f = me.fw; if (!f) return; const r = W2; r.x = cos(q.h); r.z = sin(q.h); const wet_ = wetAt(b.s, b.u), name = api.ground = course.snow ? 'snow' : surfaceAt(course, b.s, b.u, path); wetNow = name === 'water' || course.snow ? wet_ : 0; api.loose = name === 'asphalt' || name === 'water' || name === 'snow' ? 0 : 1; world.roadMat.uniforms.uRide?.value.set(q.x, q.z, b.air || game.crash ? 0 : 1, 0);
   const up = !!(b.air || game.crash || b.grind || b.rail), s = b.slide, n = b.v, l = lean(b.s, b.u, LN); b_q = q; b_l = l;
   if (!up && n > 3 && !course.snow) { wheels(me, b, path); const K = kit(name === 'water' ? 'asphalt' : name), soft = name !== 'asphalt' && name !== 'water', k = name === 'water' ? 0 : soft ? K.mark[1] * mix(.55, 1, s) : K.mark[1] * sst(.25, .8, s) * sst(5, 10, n); for (let i = 0; i < 4; i++) marks.put(i, WH[i].x, b_y(WH[i]) + .006, WH[i].z, k, K.mark[2] * (1 + (soft ? .5 : 1.1) * s), K.mark[0], K.mark[3]); } else for (let i = 0; i < 4; i++) marks.lift(i);

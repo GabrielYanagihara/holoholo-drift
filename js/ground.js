@@ -35,7 +35,7 @@ export const onRoad = (path, wet) => { live.path = path; live.wet = wet; };   //
 // what lies at a place: asphalt, gravel, sand, dirt, cinder, lava, grass or water
 export function surfaceAt(c, s, u, path = live.path) {
   const a = abs(u), h = path?.half ?? RHW, top = () => { let k = -1, m = .3; for (let i = 0; i < 4; i++) if (TMP[i] > m) { m = TMP[i]; k = i; } return k < 0 ? null : COVERS[k]; };
-  if (a < h + .3) { const l = looseAt(c, s, u, path); if (l > .45) { if (c.ground.unpaved) coverOf(c, s, u, path, TMP); const n = top(); if (n) return n; } if (path === live.path && live.wet?.(s, u) > .3) return 'water'; return a > RHW + .05 && !c.ground.unpaved ? 'gravel' : c.ground.unpaved ? 'dirt' : 'asphalt'; }
+  if (a < h + .3) { if (c.ground.unpaved && path === live.path && live.wet?.(s, u) > .3) return 'water'; const l = looseAt(c, s, u, path); if (l > .45) { if (c.ground.unpaved) coverOf(c, s, u, path, TMP); const n = top(); if (n) return n; } if (path === live.path && live.wet?.(s, u) > .3) return 'water'; return a > RHW + .05 && !c.ground.unpaved ? 'gravel' : c.ground.unpaved ? 'dirt' : 'asphalt'; }
   coverOf(c, s, u, path, TMP); return top() || (a < h + .85 ? 'gravel' : 'grass');
 }
 // the weights as a picture for the graphics chip: a dot for every four metres along, and across closer together near the road. on a road without an end it is a wheel that is painted ahead of her
@@ -154,7 +154,8 @@ void main(){float u=vR.x,s=vR.y,au=abs(u);vec3 v=cameraPosition-vW;float dist=le
  // snow: thick outside the line, trodden to a thin grey crust between the wheel tracks
  float sn=0.;if(uSnow>.01){float drift=texture2D(uNoise,vec2(s*.31,u*.9)*.0625).r;sn=uSnow*max(smoothstep(3.72,4.02,au+.9*(drift-.5)+.25*(dust-.5)),.82*smoothstep(.50,.72,big*.55+drift*.55+.10*(1.-track)-.20*track-.10*la)*smoothstep(.15,.6,mid+.2*h));sn*=1.-.92*smoothstep(.17,.11,abs(au-3.74));a=mix(a,SNOW*mix(.62,1.,smoothstep(3.6,4.,au))*(.86+.24*dust),sn);rough=mix(rough,.85,sn);bump=mix(bump,.55,sn);}
  // rain: first the holes fill, then the road is dark and shines, then water stands on it
- float n0=fbm(vW.xz*.05+3.7)*.78+fbm(vW.xz*.55)*.22-(1.-uWet),low=n0+(.52-h)*.030*near-.02*crumb-.5*sn-.4*lo;
+ float wh=wetHere(vW.xz),zn=clamp((wh-uWet)/.28,0.,1.);   // zn: 1 in a stretch that is meant to shine
+ float n0=wetBase(vW.xz)-(1.-wh),low=n0+(.52-h)*.030*near-.02*crumb-.5*sn-.4*lo*(1.-zn);
  float w=smoothstep(-.002,.026,low),damp=smoothstep(-.055,-.004,n0+.05*(mid-.5)+(.5-h)*.05*near);damp*=1.-sn;a*=mix(1.,mix(.50,.62,lo),damp);a=mix(a,dot(a,vec3(.3,.6,.1))*vec3(1.10,1.,.84),damp*lo*.65);   // damp sand and earth go brown, not bright
  rough=mix(rough,.40,damp*.85*(1.-lo));
  // light
@@ -164,14 +165,14 @@ void main(){float u=vR.x,s=vR.y,au=abs(u);vec3 v=cameraPosition-vW;float dist=le
  vec3 gw=roll(vW);x+=(a*1.6+.035)*gw;
  vec3 dry=film(x);
  // the wet road throws the picture above it back, drawn out downwards; standing water throws it back whole, only broken by ripples
- vec2 uv=gl_FragCoord.xy/uRes;float calm=smoothstep(.5,40.,dist),F=.02+.98*pow(1.-max(dot(v,N),0.),5.);   // water: a mirror only for a flat look at it, dark and clear at her feet
- if(damp>.01&&w<.99){vec2 j=g*vec2(.020,.012)*near;float k=.034+.045*rough;vec3 m=vec3(0.);const int N=SMEAR;for(int i=0;i<N;i++){float e=(float(i)-float(N)*.3)*4./float(N);m+=texture2D(uMir,uv+j+vec2(sin(e*7.)*.004,e*k*1.25)).rgb;}m/=float(N);float cw2=mix(1.,smoothstep(.75,.25,h),near*.55);dry=mix(dry,m,damp*F*.42*mix(.5,1.,smoothstep(.60,.36,rough))*cw2*(1.-.6*la)*(1.-lo));}
+ vec2 uv=gl_FragCoord.xy/uRes;float calm=smoothstep(.5,40.,dist),F=mix(.02+.98*pow(1.-max(dot(v,N),0.),5.),pow(1.-max(dot(v,N),0.),3.3),zn);   // water: a mirror only for a flat look at it, dark and clear at her feet
+ if(damp>.01&&w<.99){vec2 j=g*vec2(.020,.012)*near;float k=.034+.045*rough;vec3 m=vec3(0.);const int N=SMEAR;for(int i=0;i<N;i++){float e=(float(i)-float(N)*.3)*4./float(N);m+=texture2D(uMir,uv+j+vec2(sin(e*7.)*.004,e*k*1.25)).rgb;}m/=float(N);float cw2=mix(1.,smoothstep(.75,.25,h),near*.55);dry=mix(dry,m,damp*F*mix(.42,.74,zn)*mix(.5,1.,smoothstep(.60,.36,rough))*cw2*(1.-.6*la)*(1.-lo));}
  vec2 rp=vec2(vb(vec2(u*1.6+uTime*.35,s*.55-uTime*.5)),vb(vec2(u*1.3-uTime*.3,s*.42+uTime*.4)))-.5;rp+=.4*(vec2(vb(vW.xz*3.4+uTime*.9),vb(vW.zx*3.1-uTime*.8))-.5);rp*=.24;
  vec2 rd=vW.xz-uRide.xy;float rr=length(rd);float ring=sin(rr*15.-uTime*17.)*exp(-rr*1.45)*uRide.z;rp+=ring*.75*rd/max(rr,.1);
  vec3 nw=normalize(N+vec3(rp.x,0.,rp.y)*.35);rp*=vec2(.010,.021)*mix(1.6,.35,calm);
  vec3 m=texture2D(uMir,uv+rp).rgb;
  vec3 bed=film(lit(a*vec3(.60,.66,.70)+lin(uWater)*.035,N,sh,1.)+min(uKey*spark(nw,v,.16),vec3(1.4))*sh*.45);
- vec3 wat=mix(bed,m*vec3(.95,.975,1.02),clamp(mix(uFilm*.22,.90,F)*(1.-.35*la*(1.-F)),0.,.90));
+ vec3 wat=mix(bed,m*vec3(.95,.975,1.02),clamp(mix(uFilm*mix(.22,1.,zn),mix(.90,1.,zn),F)*(1.-.35*la*(1.-F)),0.,mix(.90,.96,zn)));
  // where a puddle ends its skin bends up and catches the light
  float rim=smoothstep(.0,.35,w)*smoothstep(1.,.45,w)*near;wat=mix(wat,m*1.06+.02,rim*(.06+.26*F));
  vec3 o=mix(dry,wat+(1.-wat)*(1.-exp(-gw*.22)),w);

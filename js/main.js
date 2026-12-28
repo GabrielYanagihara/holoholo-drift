@@ -23,6 +23,7 @@ import { Flakes } from './snow.js';
 import { Friends, isCode } from './friends.js';
 import { Phone } from './phone.js';
 import { Replay } from './replay.js';
+import { aim } from './rain.js';
 import * as keys from './controls.js';
 const $ = id => document.getElementById(id), kept = {}, store = { get(k) { try { return kept[k] ?? JSON.parse(localStorage.getItem('holo-' + k)) ?? null; } catch (e) { return kept[k] ?? null; } }, set(k, v) { kept[k] = v; try { localStorage.setItem('holo-' + k, JSON.stringify(v)); } catch (e) { } } };
 const coarse = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, lite = coarse, FAR = lite ? 300 : 430;
@@ -161,7 +162,7 @@ const Rf = new THREE.Matrix4(), VP = new THREE.Matrix4(), tmp = new THREE.Vector
 let shot = 0;
 function reflect() {
   if (phone && shot++ % phone.q.nth) return;
-  if (world.dry) return;   // nothing up there mirrors anything
+  if (world.dry && !U.uPoolK.value[0].x) return;   // no water anywhere near: nothing mirrors anything
   const p = path.at(game.crash ? me.rag?.s ?? game.b.s : game.b.s + 2), f = new THREE.Vector3(sin(p.h), -p.g, -cos(p.h)).normalize(), r = new THREE.Vector3(cos(p.h), 0, sin(p.h)), n = new THREE.Vector3().crossVectors(r, f).normalize(), d = -(n.x * p.x + n.y * p.y + n.z * p.z), a = n.x, b = n.y, c = n.z;
   Rf.set(1 - 2 * a * a, -2 * a * b, -2 * a * c, -2 * a * d, -2 * a * b, 1 - 2 * b * b, -2 * b * c, -2 * b * d, -2 * a * c, -2 * b * c, 1 - 2 * c * c, -2 * c * d, 0, 0, 0, 1);
   MC.projectionMatrix.copy(C.projectionMatrix); MC.projectionMatrixInverse.copy(C.projectionMatrixInverse); MC.matrixWorldInverse.multiplyMatrices(C.matrixWorldInverse, Rf); MC.matrixWorld.copy(MC.matrixWorldInverse).invert(); U.uClip.value.set(a, b, c, d + .015); skyInv(MC);
@@ -177,6 +178,7 @@ function draw() {
   if (course.lamps) { const g = game.crash && me.rag; lamps(path, g ? g.s : game.b.s, g ? g.W.pel.x : me.pelW); }
   sunMap?.draw(R, scene, C);
   { const p = mode === 'crash' && me.rag?.W.pel.x; if (p) U.uGap.value.set(p.x, p.y, p.z, CLEAR.value); else U.uGap.value.w = 0; }
+  aim(course, path, game.crash ? me.rag?.s ?? game.b.s : game.b.s);   // where the road is a mirror
   R.info.reset(); skyInv(C); world.update(game.crash ? me.rag?.s ?? game.b.s : game.b.s, FAR); if (net.on) { if (foe) foe.group.visible = false; const L = pack(); for (const q of L) { if (q.rider.group.visible) q.rider.thin(max(between(q.rider), q.ghost ? .45 : 0)); q.rider.shine(R); } me.thin(net.racing && net.ghost > 0 ? .4 * (.5 + .5 * sin(U.uTime.value * 22)) : 0); } else if (foe) foe.group.visible = mode !== 'title' && !game.endless && game.r.s - game.b.s < 150 && game.r.s - game.b.s > (mode === 'done' ? -40 : -5); if (!net.on && foe?.group.visible) foe.thin(between(foe)); me?.shine(R); if (!net.on) foe?.shine(R); U.uDot.value = 2 * Math.tan(C.fov * D2R / 2) / 900; U.uCut.value = coarse ? .5 : .02; reflect(); U.uCut.value = .02; R.setRenderTarget(main); R.render(scene, C);
   if (world.finish) { if (calm) WHITEN.copy(U.uHaze.value).lerp(WHITE, .35); world.finish(R, main, { rush: calm ? 0 : rush, flash: max(veil, calm ? 0 : flash), veil: WHITEN }); return; }
   lens.draw(main, C, { me, foe: net.on ? (net.close || net.pack[0])?.rider : foe, course, rush: calm ? 0 : rush, flash: max(veil, calm ? 0 : flash), veil: calm ? VEIL.copy(U.uHaze.value).lerp(WHITE, .35) : VEIL.set(1, 1, 1) });
