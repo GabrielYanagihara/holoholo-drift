@@ -17,14 +17,26 @@ async function make(n) { if (B[n]) return B[n]; const b = await get(n); let a = 
 const noise = (a, s = 2) => { const b = a.createBuffer(1, a.sampleRate * s, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
 const gain = (v, to) => { const g = A.createGain(); g.gain.value = v; g.connect(to); return g; }, side = (x, to) => { if (!A.createStereoPanner) return null; const p = A.createStereoPanner(); p.pan.value = clamp(x, -1, 1); p.connect(to); return p; };
 export function wake() {
-  if (A) { A.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; try { A = new C({ latencyHint: 'interactive' }); } catch (e) { return; }
+  if (A) { A.resume?.(); if (!juke.held && juke.el?.paused) go(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; try { A = new C({ latencyHint: 'interactive' }); } catch (e) { return; }
   comp = A.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .18; comp.connect(A.destination); out = gain(on ? .9 : 0, comp); sfx = gain(1, out); air = gain(1, out); N.buf = noise(A);
-  music = A.createGain(); music.gain.value = QUIET; const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; music.connect(lp); lp.connect(out); const dl = A.createDelay(1), fb = A.createGain(), wet = A.createGain(); dl.delayTime.value = .417; fb.gain.value = .34; wet.gain.value = .32; music.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(out); band();
+  music = A.createGain(); music.gain.value = 0; const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; music.connect(lp); lp.connect(out); const dl = A.createDelay(1), fb = A.createGain(), wet = A.createGain(); dl.delayTime.value = .417; fb.gain.value = .34; wet.gain.value = .32; music.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(out); band(); songs();
   (async () => { const q = [...files]; await Promise.all([0, 1, 2].map(async () => { while (q.length) await make(q.shift()); })); })(); if (road) place(road);
 }
-const QUIET = .15;   // the band plays behind the wheels, not in front of them
+const QUIET = .15, SONG = .78;   // the band and the songs play behind the wheels: the songs a little, the band further
+// ---------- the songs: two of Gabriel's own, and now and then a round of the band that is made here (it also plays when a song cannot be fetched)
+export const SONGS = [{ name: 'Pacific Glide', file: 'song-pacific-glide' }, { name: 'Carving Through Palms', file: 'song-carving-through-palms' }, { name: 'Holoholo beat', file: null }];
+const juke = { i: Math.random() < .5 ? 0 : 1, el: null, g: null, on: true, held: false, since: 0, bad: new Set(), hear: null }, BAND = 74;
+function songs() { const e = juke.el = new Audio(); e.preload = 'auto'; e.addEventListener('ended', () => skip()); e.addEventListener('error', () => { if (!e.getAttribute('src')) return; juke.bad.add(juke.i); skip(); }); juke.g = gain(0, out); A.createMediaElementSource(e).connect(juke.g); put(); }
+const song = () => juke.bad.has(juke.i) ? null : SONGS[juke.i].file;
+// the song that is chosen now is laid on, and set going unless the game is paused
+function put() { if (!A) return; const f = song(), e = juke.el; juke.since = A.currentTime; if (f) { e.src = 'sound/' + f + '.m4a'; go(); } else e.pause(); level(1, .6); juke.hear?.(); }
+const go = () => { if (juke.on && !juke.held && song()) juke.el?.play()?.catch?.(() => { }); };
+function level(k, slow) { const t = A.currentTime, f = juke.on && song(); juke.g.gain.setTargetAtTime(f ? SONG * k : 0, t, slow); music.gain.setTargetAtTime(juke.on && !f ? QUIET * k : 0, t, slow); }
+export function skip() { juke.i = (juke.i + 1) % SONGS.length; if (juke.bad.has(juke.i) && juke.bad.size < 2) juke.i = (juke.i + 1) % SONGS.length; if (A) put(); else juke.hear?.(); }
+export const playing = () => ({ name: SONGS[juke.i].name, on: juke.on }), changed = f => { juke.hear = f; f(); };
+export function songsOn(v) { juke.on = v; if (A) { v ? go() : juke.el.pause(); level(1, .1); } juke.hear?.(); }
 export const mute = v => { on = !v; if (out) out.gain.setTargetAtTime(on ? .9 : 0, A.currentTime, .05); };
-export const quiet = q => { if (A) q ? A.suspend() : A.resume(); };
+export const quiet = q => { juke.held = q; if (!A) return; if (q) { juke.el?.pause(); A.suspend(); } else { A.resume(); go(); } };
 // ---------- one sound. o: pan, rate, wait (seconds), low (nothing above this many Hz), wild (how much one differs from the next)
 export function shot(n, g = 1, o = {}) {
   if (!A || A.state !== 'running') return null; const k = MANY[n]; let f = n; if (k) { let i = 1 + (Math.random() * k | 0); if (k > 1 && i === last[n]) i = i % k + 1; last[n] = i; f = n + i; } if (o.nth) f = n + o.nth; const b = B[f]; if (!b || g < .004) return null;
@@ -71,7 +83,7 @@ export function ride(b, wet, mode, o = {}) {
   set('brush', idle ? 0 : g * (b.edgeNoise || 0) * .55 + (soft && !o.snow ? rv * .9 : 0), .8 + .5 * k); 
   // air: a breath at first, then a roar in the ears, and the clothes that flap in it
   const up = b.air ? 1.35 : 1; set('wind', crash ? .05 : all * (.03 + .50 * k * k) * up, .8 + .45 * k, 1200 + 9000 * k); set('gale', crash ? 0 : all * .42 * sst(.45, 1, k) * up, .85 + .3 * k); set('flap', crash ? .10 * rv : all * (b.air ? .34 : .20 * sst(.35, 1, k)), .85 + .45 * k);
-  music.gain.setTargetAtTime(QUIET * (crash ? .35 : 1), t, crash ? .08 : .8); if (here) here.g.gain.setTargetAtTime(here.v * (idle ? .62 : .5 - .22 * k), t, .4);
+  level(crash ? .35 : idle ? .8 : 1, crash ? .08 : .8); if (juke.on && !song() && t - juke.since > BAND) skip(); if (here) here.g.gain.setTargetAtTime(here.v * (idle ? .62 : .5 - .22 * k), t, .4);
   if (idle || crash || mode === 'done' && v < 1) { set('roll2', 0); return; }
   // the joints of the road: first the front wheels, then the back ones
   if (g && !o.snow && !o.sky && !loose && !b.rail) { M.run += v * dt; if (M.run > M.crack) { M.run = 0; M.crack = 7 + Math.random() * 26; const p = (.10 + .26 * k) * (1 - .5 * w), r = .85 + .3 * k; shot('crack', p, { rate: r }); shot('crack', p * .8, { rate: r * .94, wait: .56 / Math.max(5, v) }); } }
